@@ -30,6 +30,8 @@ A Raspberry Pi é controladora do I²C (`/dev/i2c-1` no perfil padrão) e a ESP3
 
 Atualize o firmware da ESP32 e recompile o workspace da Pi juntos. A ponte exige a flag `THREE_AXIS_COMMAND` no status para habilitar o envio periódico. A ESP32 aceita comandos de 15 bytes com CRC válido e modo reconhecido. Em uma bancada com `linear.x=0.10` e `angular.z=+0.30`, os valores esperados na configuração física atual são aproximadamente `left_rad_s=2.30`, `right_rad_s=3.85` e `steer_rad=0.418`.
 
+Na ESP32, a task de atuadores produz os ticks e as flags em cada ciclo. A task I²C prepara a resposta com essa amostra quando a Pi consulta o registrador de status. Veja os núcleos e a verificação pelo monitor serial no [guia do firmware](../firmware/esp32/README.md).
+
 A ESP32 precisa ter watchdog local de 250 ms após o último comando válido. A ponte verifica CRC, avanço de `seq` e timeout do setpoint. Ao inibir a ponte por falha, ela envia `STOP_ESTOP` e exige reiniciar o nó após a correção. A missão requer odometria e status recentes para partir, e zera o comando em estado terminal. Antes de um primeiro setpoint, a ponte envia referência normal de velocidade zero se o status estiver saudável. Alinhe com o firmware o procedimento de habilitação e o significado de `ESTOP_ACTIVE` após energizar.
 
 ## Conferência na bancada

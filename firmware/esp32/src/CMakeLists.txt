@@ -1,6 +1,7 @@
 idf_component_register(
     SRCS main.cpp
         ../components/communication/i2c_target_node.cpp
+        ../components/motor/actuator_task.cpp
         ../components/motor/encoder.cpp
         ../components/motor/h_bridge.cpp
         ../components/motor/motor.cpp

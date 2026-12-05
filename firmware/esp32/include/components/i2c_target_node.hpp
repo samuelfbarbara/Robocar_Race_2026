@@ -6,7 +6,7 @@
 class I2cTargetNode {
 public:
     I2cTargetNode(gpio_num_t sda, gpio_num_t scl);
-    esp_err_t init();
+    esp_err_t start(BaseType_t core);
 
     void update_status(int32_t left_ticks, int32_t right_ticks, uint16_t flags);
     bool take_command(trekking_i2c::CommandPacket& command, int64_t& timestamp_us);
@@ -18,9 +18,17 @@ private:
         uint8_t data[sizeof(trekking_i2c::CommandPacket)];
     };
 
+    struct StatusSnapshot {
+        uint8_t sequence = 0;
+        uint16_t flags = 0;
+        int32_t left_ticks = 0;
+        int32_t right_ticks = 0;
+    };
+
     static bool IRAM_ATTR on_receive(i2c_slave_dev_handle_t channel,
                                     const i2c_slave_rx_done_event_data_t* event, void* context);
     static void task_entry(void* context);
+    esp_err_t init();
     void receive_loop();
     void send_status();
 
@@ -30,10 +38,7 @@ private:
     QueueHandle_t queue_ = nullptr;
     portMUX_TYPE lock_ = portMUX_INITIALIZER_UNLOCKED;
 
-    uint8_t sequence_ = 0;
-    uint16_t flags_ = 0;
-    int32_t left_ticks_ = 0;
-    int32_t right_ticks_ = 0;
+    StatusSnapshot status_{};
     bool crc_error_ = false;
     bool stop_requested_ = false;
     bool command_pending_ = false;

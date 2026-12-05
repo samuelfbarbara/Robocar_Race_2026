@@ -9,6 +9,15 @@ pio run -e esp32doit-devkit-v1 -t upload
 
 Esse perfil inicializa os encoders e o I²C. O pino STBY da ponte H fica em nível baixo e o PWM do servo não é inicializado. No repositório, o build lê os limites de roda e de esterço, os ticks por volta, a taxa de controle e o watchdog da configuração ROS. O ZIP inclui os mesmos JSONs em `config/` para compilar em uma pasta separada.
 
+## Tasks FreeRTOS
+
+| Task | Core | Trabalho |
+|---|---|---|
+| `trekking_actuators` | 0 | A cada 20 ms no perfil atual, pega o comando I²C mais recente, verifica o watchdog, lê os dois encoders e, no perfil de atuação, aplica as referências dos motores e do servo. Publica os ticks e as flags para o próximo pedido da Raspberry Pi. |
+| `trekking_i2c` | 1 | Inicializa o driver I²C neste núcleo, valida o CRC dos comandos e guarda o último comando válido com o instante de recepção. Quando a Raspberry Pi solicita status, copia a amostra mais recente e prepara os 13 bytes da resposta. |
+
+O firmware publica a primeira amostra de encoder antes de abrir o I²C. As tasks trocam uma amostra inteira de comando ou de status sob seção crítica, sem esperar pelo barramento dentro do ciclo de controle. Confira no monitor serial as linhas `TREKKING_ACTUATORS: Core 0` e `TREKKING_I2C: Core 1`. [Afinidade de tasks no ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/freertos_idf.html)
+
 ## Ligação a conferir
 
 | Sinal | GPIO no perfil |

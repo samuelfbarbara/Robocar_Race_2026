@@ -10,6 +10,13 @@ constexpr unsigned task_stack_size = 4096;
 
 I2cTargetNode::I2cTargetNode(gpio_num_t sda, gpio_num_t scl) : sda_(sda), scl_(scl) {}
 
+esp_err_t I2cTargetNode::start(BaseType_t core) {
+    const BaseType_t created = xTaskCreatePinnedToCore(&I2cTargetNode::task_entry, "trekking_i2c",
+                                                      task_stack_size, this, configMAX_PRIORITIES - 2,
+                                                      nullptr, core);
+    return created == pdPASS ? ESP_OK : ESP_ERR_NO_MEM;
+}
+
 esp_err_t I2cTargetNode::init() {
     queue_ = xQueueCreate(rx_queue_depth, sizeof(RxFrame));
     if (queue_ == nullptr) {
@@ -31,11 +38,6 @@ esp_err_t I2cTargetNode::init() {
         i2c_slave_event_callbacks_t callbacks{};
         callbacks.on_receive = &I2cTargetNode::on_receive;
         result = i2c_slave_register_event_callbacks(device_, &callbacks, this);
-    }
-    if (result == ESP_OK
-        && xTaskCreate(&I2cTargetNode::task_entry, "trekking_i2c", task_stack_size, this,
-                       configMAX_PRIORITIES - 2, nullptr) != pdPASS) {
-        result = ESP_ERR_NO_MEM;
     }
     if (result != ESP_OK) {
         if (device_ != nullptr) {
@@ -64,7 +66,12 @@ bool IRAM_ATTR I2cTargetNode::on_receive(i2c_slave_dev_handle_t,
 }
 
 void I2cTargetNode::task_entry(void* context) {
-    static_cast<I2cTargetNode*>(context)->receive_loop();
+    auto* node = static_cast<I2cTargetNode*>(context);
+    // A interrupção do periférico é alocada no núcleo que inicializa o driver.
+    ESP_ERROR_CHECK(node->init());
+    ESP_LOGI(tag, "Core %d | alvo 0x%02x pronto", static_cast<int>(xPortGetCoreID()),
+             static_cast<unsigned>(trekking_i2c::address));
+    node->receive_loop();
 }
 
 void I2cTargetNode::receive_loop() {
@@ -101,11 +108,14 @@ void I2cTargetNode::receive_loop() {
 
 void I2cTargetNode::send_status() {
     taskENTER_CRITICAL(&lock_);
-    const uint16_t flags = flags_ | trekking_i2c::three_axis_command
-                          | (crc_error_ ? trekking_i2c::crc_error_last_rx : 0);
-    const auto status = trekking_i2c::encode_status(sequence_, flags, left_ticks_, right_ticks_);
+    const StatusSnapshot snapshot = status_;
+    const bool crc_error = crc_error_;
     taskEXIT_CRITICAL(&lock_);
 
+    const uint16_t flags = snapshot.flags | trekking_i2c::three_axis_command
+                          | (crc_error ? trekking_i2c::crc_error_last_rx : 0);
+    const auto status = trekking_i2c::encode_status(snapshot.sequence, flags, snapshot.left_ticks,
+                                                     snapshot.right_ticks);
     uint32_t written = 0;
     const esp_err_t result = i2c_slave_write(device_, reinterpret_cast<const uint8_t*>(&status),
                                               sizeof(status), &written, 0);
@@ -117,10 +127,10 @@ void I2cTargetNode::send_status() {
 
 void I2cTargetNode::update_status(int32_t left_ticks, int32_t right_ticks, uint16_t flags) {
     taskENTER_CRITICAL(&lock_);
-    ++sequence_;
-    flags_ = flags;
-    left_ticks_ = left_ticks;
-    right_ticks_ = right_ticks;
+    ++status_.sequence;
+    status_.flags = flags;
+    status_.left_ticks = left_ticks;
+    status_.right_ticks = right_ticks;
     taskEXIT_CRITICAL(&lock_);
 }
 

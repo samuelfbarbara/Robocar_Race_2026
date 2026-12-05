@@ -10,6 +10,11 @@
 namespace board_config {
 
 constexpr bool enable_actuators = TREKKING_ENABLE_ACTUATORS != 0;
+constexpr BaseType_t communication_core = 1;
+constexpr BaseType_t actuator_core = 0;
+static_assert(communication_core != actuator_core);
+static_assert(communication_core < configNUMBER_OF_CORES && actuator_core < configNUMBER_OF_CORES,
+              "O firmware Trekking requer dois núcleos ativos");
 constexpr gpio_num_t motor_standby = GPIO_NUM_26;
 constexpr gpio_num_t i2c_sda = GPIO_NUM_21;
 constexpr gpio_num_t i2c_scl = GPIO_NUM_22;
