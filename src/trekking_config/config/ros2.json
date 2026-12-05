@@ -1,0 +1,7 @@
+{
+  "cmd_vel_topic": "/cmd_vel",
+  "cmd_vel_type": "twist",
+  "odom_topic": "/odom",
+  "startup_timeout_real_s": 10.0,
+  "flush_real_s": 0.2
+}

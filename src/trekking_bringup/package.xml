@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>trekking_bringup</name>
+  <version>0.1.0</version>
+  <description>Composição dos nós para a Raspberry Pi 5 e Gazebo</description>
+  <maintainer email="robocar@localhost.localdomain">Equipe RoboCar</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>trekking_config</exec_depend>
+  <exec_depend>trekking_core</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <exec_depend>trekking_mission</exec_depend>
+  <exec_depend>trekking_perception</exec_depend>
+  <exec_depend>trekking_hardware</exec_depend>
+  <exec_depend>trekking_tools</exec_depend>
+  <exec_depend>trekking_gazebo</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

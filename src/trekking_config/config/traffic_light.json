@@ -1,0 +1,29 @@
+{
+  "require_full_sequence": true,
+  "confirm_frames": {"red": 5, "yellow": 1, "green": 3},
+  "transition_timeout_s": 30.0,
+  "hsv_ranges": {
+    "red": [
+      {"low": [0, 120, 130], "high": [10, 255, 255]},
+      {"low": [170, 120, 130], "high": [179, 255, 255]}
+    ],
+    "yellow": [
+      {"low": [16, 120, 130], "high": [35, 255, 255]}
+    ],
+    "green": [
+      {"low": [41, 38, 100], "high": [90, 255, 255]}
+    ]
+  },
+  "morph_kernel_px": 5,
+  "min_area_px2": {"red": 150, "yellow": 150, "green": 68},
+  "min_circularity": {"red": 0.65, "yellow": 0.65, "green": 0.44},
+  "aspect_ratio": [0.70, 1.40],
+  "tracking_tolerance_factor": 0.75,
+  "tracking_min_tolerance_px": 8,
+  "tracking_diameter_ratio": [0.6, 1.6],
+  "below_min_dx_px": 15,
+  "below_diameter_ratio": [0.4, 2.5],
+  "below_spacing_diameters": [0.6, 6.0],
+  "below_nominal_spacing_diameters": 2.0,
+  "below_expected_distance_ratio": [0.5, 1.5]
+}

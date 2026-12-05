@@ -1,0 +1,20 @@
+{
+  "traffic_light": {"red_at_s": 2.0, "yellow_at_s": 7.0, "green_at_s": 8.0},
+  "ground_truth": {"final_distance_m": 0.40, "odometry_error_m": 0.30, "min_curb_clearance_m": 0.02},
+  "sign_source": "scripted",
+  "max_duration_s": 240.0,
+  "sign_ahead_m": 0.25,
+  "sign_lateral_m": 0.65,
+  "signs": [
+    {"x_m": 1.0, "y_m": 4.0, "approach": "west", "route": "no_straight"},
+    {"x_m": 1.0, "y_m": 1.1, "approach": "south", "route": "right", "ahead_m": -0.55, "lateral_m": 0.70},
+    {"x_m": -1.0, "y_m": 1.1, "approach": "west", "route": "straight", "ahead_m": 1.2},
+    {"x_m": -6.0, "y_m": 1.1, "approach": "west", "route": "left", "ahead_m": 0.58},
+    {"x_m": -6.0, "y_m": -1.1, "approach": "south", "route": "no_straight"},
+    {"x_m": -1.0, "y_m": -1.1, "approach": "east", "route": "no_right", "ahead_m": 0.58},
+    {"x_m": 1.0, "y_m": -1.1, "approach": "east", "route": "no_left", "ahead_m": 0.58},
+    {"x_m": 6.0, "y_m": -1.1, "approach": "east", "route": "left", "ahead_m": 0.58},
+    {"x_m": 6.0, "y_m": 1.1, "approach": "north", "route": "straight"},
+    {"x_m": 6.0, "y_m": 4.0, "approach": "north", "route": "left"}
+  ]
+}

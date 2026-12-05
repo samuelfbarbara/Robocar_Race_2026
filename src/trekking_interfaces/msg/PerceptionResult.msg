@@ -1,0 +1,12 @@
+std_msgs/Header header
+string token
+uint8 mode
+bool has_light
+bool start_authorized
+bool has_sign
+string route
+float32 confidence
+string reason
+bool has_depth
+float32 depth_m
+string error

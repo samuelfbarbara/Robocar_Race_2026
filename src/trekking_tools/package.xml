@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>trekking_tools</name>
+  <version>0.1.0</version>
+  <description>Ferramentas de diagnóstico e regressão da simulação</description>
+  <maintainer email="robocar@localhost.localdomain">Equipe RoboCar</maintainer>
+  <license>MIT</license>
+  <exec_depend>trekking_core</exec_depend>
+  <exec_depend>trekking_hardware</exec_depend>
+  <exec_depend>trekking_navigation</exec_depend>
+  <exec_depend>trekking_mission</exec_depend>
+  <exec_depend>trekking_perception</exec_depend>
+  <exec_depend>trekking_transport</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>python3-opencv</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>

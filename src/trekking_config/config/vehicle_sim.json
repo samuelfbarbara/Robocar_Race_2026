@@ -1,0 +1,38 @@
+{
+  "wheel_radius_m": {
+    "value": 0.0325,
+    "todo": "definido pelo humano"
+  },
+  "wheelbase_m": {
+    "value": 0.148245,
+    "todo": "URDF"
+  },
+  "track_width_rear_m": {
+    "value": 0.168,
+    "todo": "URDF"
+  },
+  "track_width_front_m": {
+    "value": 0.1245,
+    "todo": "URDF"
+  },
+  "odom_track_width_m": {
+    "value": 0.169,
+    "todo": "melhor valor entre as calibrações do Cycle 7 (0,1662 no perfil das curvas isoladas e 0,1791 a esterço máximo pioram a volta; 0,169 pelo rumo real da 1ª curva da missão)"
+  },
+  "max_steer_rad": {
+    "value": 0.5236,
+    "todo": "URDF steer_limit"
+  },
+  "max_speed_m_s": {
+    "value": 1.0,
+    "todo": "limite de simulação, não é medida do carro"
+  },
+  "max_wheel_rad_s": {
+    "value": 40.0,
+    "todo": "limite de simulação, não é medida do carro"
+  },
+  "encoder_ticks_per_rev": {
+    "value": 1000,
+    "todo": "limite de simulação, não é medida do carro"
+  }
+}

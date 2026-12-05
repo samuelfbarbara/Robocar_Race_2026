@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>trekking_core</name>
+  <version>0.1.0</version>
+  <description>Geometria, cinemática e contratos internos</description>
+  <maintainer email="robocar@localhost.localdomain">Equipe RoboCar</maintainer>
+  <license>MIT</license>
+  <exec_depend>trekking_config</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>

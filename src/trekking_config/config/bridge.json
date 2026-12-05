@@ -1,0 +1,9 @@
+{
+  "i2c_bus_path": "/dev/i2c-1",
+  "i2c_address": "0x42",
+  "command_rate_hz": 50,
+  "link_timeout_s": 0.25,
+  "max_consecutive_crc_errors": 3,
+  "drive_mode": "ACKERMANN_V_STEER",
+  "esp32_watchdog_timeout_s": 0.25
+}

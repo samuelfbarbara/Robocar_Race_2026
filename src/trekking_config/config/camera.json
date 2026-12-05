@@ -1,0 +1,9 @@
+{
+  "width_px": 640,
+  "height_px": 480,
+  "fps": 30,
+  "enable_depth": true,
+  "frame_timeout_s": 0.25,
+  "depth_box_center_fraction": 0.5,
+  "min_valid_depth_pixels": 20
+}

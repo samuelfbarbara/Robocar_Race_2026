@@ -1,0 +1,10 @@
+std_msgs/Header header
+uint16 MOTOR_ENABLED=1
+uint16 WATCHDOG_TRIPPED=2
+uint16 ESTOP_ACTIVE=4
+uint16 CRC_ERROR_LAST_RX=8
+uint16 ENCODER_FAULT=16
+uint8 sequence
+uint16 flags
+int32 left_ticks
+int32 right_ticks

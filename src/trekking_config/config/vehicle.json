@@ -1,0 +1,38 @@
+{
+  "wheel_radius_m": {
+    "value": 0.0325,
+    "todo": "definido pelo humano"
+  },
+  "wheelbase_m": {
+    "value": 0.148245,
+    "todo": "confirmar no carro real (fonte: URDF)"
+  },
+  "track_width_rear_m": {
+    "value": 0.168,
+    "todo": "confirmar (URDF)"
+  },
+  "track_width_front_m": {
+    "value": 0.1245,
+    "todo": "confirmar (URDF)"
+  },
+  "odom_track_width_m": {
+    "value": 0.168,
+    "todo": "calibrar na pista (docs/checklist-pista.md)"
+  },
+  "max_steer_rad": {
+    "value": 0.5236,
+    "todo": "confirmar (URDF steer_limit)"
+  },
+  "max_speed_m_s": {
+    "value": 0.715,
+    "todo": "confirmado pelo humano: 21,99 rad/s × raio 0,0325 m"
+  },
+  "max_wheel_rad_s": {
+    "value": 21.99,
+    "todo": "confirmado pelo humano: motor 210 RPM na saída da redução 1:21,3"
+  },
+  "encoder_ticks_per_rev": {
+    "value": 937,
+    "todo": "confirmado pelo humano: quadratura 4x, redução 1:21,3 (ticks por volta da roda)"
+  }
+}

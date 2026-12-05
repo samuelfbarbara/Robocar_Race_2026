@@ -1,0 +1,6 @@
+# Torch e torchvision devem ser instalados juntos para a arquitetura da máquina.
+numpy==2.5.5
+opencv-python==5.1.0.95
+scipy>=1.17.1,<2
+matplotlib>=3.10,<4
+ultralytics==8.4.215

@@ -1,0 +1,14 @@
+{
+  "sign_roi": [
+    0.5,
+    0,
+    1,
+    0.75
+  ],
+  "sign_detector": {
+    "backend": "trained",
+    "manifest": "models/signs/manifest.json",
+    "device": "auto",
+    "confidence": 0.4
+  }
+}

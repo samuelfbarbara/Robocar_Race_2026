@@ -1,0 +1,19 @@
+{
+  "green_at_s": 1.0,
+  "inference_latency_s": 0.0,
+  "camera_unavailable_at_s": null,
+  "camera_stall_at_s": null,
+  "max_duration_s": 240.0,
+  "signs": [
+    {"x_m": 1.0, "y_m": 4.0, "route": "no_straight", "score": 0.9, "depth_m": 1.5, "visible_within_m": null},
+    {"x_m": 1.0, "y_m": 1.1, "route": "right", "score": 0.9, "depth_m": 1.5, "visible_within_m": null},
+    {"x_m": -1.0, "y_m": 1.1, "route": "straight", "score": 0.9, "depth_m": 1.5, "visible_within_m": null},
+    {"x_m": -6.0, "y_m": 1.1, "route": "left", "score": 0.9, "depth_m": 1.5, "visible_within_m": null},
+    {"x_m": -6.0, "y_m": -1.1, "route": "no_straight", "score": 0.9, "depth_m": 1.5, "visible_within_m": null},
+    {"x_m": -1.0, "y_m": -1.1, "route": "no_right", "score": 0.9, "depth_m": 1.5, "visible_within_m": null},
+    {"x_m": 1.0, "y_m": -1.1, "route": "no_left", "score": 0.9, "depth_m": 1.5, "visible_within_m": null},
+    {"x_m": 6.0, "y_m": -1.1, "route": "left", "score": 0.9, "depth_m": 1.5, "visible_within_m": null},
+    {"x_m": 6.0, "y_m": 1.1, "route": "straight", "score": 0.9, "depth_m": 1.5, "visible_within_m": null},
+    {"x_m": 6.0, "y_m": 4.0, "route": "left", "score": 0.9, "depth_m": 1.5, "visible_within_m": null}
+  ]
+}

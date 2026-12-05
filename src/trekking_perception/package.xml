@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>trekking_perception</name>
+  <version>0.1.0</version>
+  <description>Semáforo e placas por câmera RGB-D</description>
+  <maintainer email="robocar@localhost.localdomain">Equipe RoboCar</maintainer>
+  <license>MIT</license>
+  <license>Apache-2.0</license>
+  <exec_depend>trekking_core</exec_depend>
+  <exec_depend>trekking_transport</exec_depend>
+  <exec_depend>trekking_interfaces</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>python3-opencv</exec_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>

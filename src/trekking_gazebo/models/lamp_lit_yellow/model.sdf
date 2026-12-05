@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<sdf version="1.8">
+  <model name="lamp_lit_yellow">
+    <static>true</static>
+    <link name="link">
+      <visual name="luz">
+        <geometry><sphere><radius>0.031</radius></sphere></geometry>
+        <material>
+          <ambient>1.0 0.85 0.0 1</ambient>
+          <diffuse>1.0 0.85 0.0 1</diffuse>
+          <emissive>1.0 0.85 0.0 1</emissive>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

@@ -1,0 +1,33 @@
+{
+  "classes": [
+    "virar_direita",
+    "virar_esquerda",
+    "seguir_em_frente",
+    "proibido_virar_direita",
+    "proibido_virar_esquerda",
+    "proibido_seguir_em_frente"
+  ],
+  "confidence": 0.4,
+  "imgsz": 640,
+  "pipeline": {
+    "name": "synthetic_crop_classifier_v1",
+    "nms_iou": 0.5,
+    "proposal_floor": 0.1,
+    "crop_multiple": 1.7,
+    "input_size": 128,
+    "confidence": "sqrt(detector_score * classifier_softmax)",
+    "classifier_sha256": "abce02408c6fdc7f863940781198b1ef3eecfdb956c9cc1142dc4df2af2ff333",
+    "implementation_sha256": "6d6f42db0aecc867bb8c4200daf552a1a72938fa701cc35b6c6551c87fd49e83",
+    "classifier_implementation_sha256": "2ace2a0467860eb37f4a2ff4a5a56ea92922b6fbf363635123b1e4338022eb83"
+  },
+  "validation_scope": "Passed fixed synthetic acceptance criteria; real webcam accuracy has not been measured",
+  "detector": {
+    "file": "robocar_6_placas.pt",
+    "sha256": "70e896c4b9b2b77837a25383e48cf1c5db95ece2e3302ed672a40bacd86d007b"
+  },
+  "classifier": {
+    "file": "robocar_classificador_6_placas.pt",
+    "sha256": "abce02408c6fdc7f863940781198b1ef3eecfdb956c9cc1142dc4df2af2ff333"
+  },
+  "pipeline_note": "Implementation hashes inside pipeline identify the training reference. The integrated runtime is refactored and verified by navigation/verification.json; current source hashes are in MANIFEST.json."
+}

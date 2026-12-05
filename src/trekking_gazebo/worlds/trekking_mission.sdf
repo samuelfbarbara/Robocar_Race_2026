@@ -1,0 +1,1257 @@
+<?xml version="1.0" ?>
+<sdf version="1.8">
+  <world name="trekking_mission">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <!-- Plugins required by Gazebo Sim -->
+    <plugin
+      filename="gz-sim-physics-system"
+      name="gz::sim::systems::Physics">
+    </plugin>
+    <plugin
+      filename="gz-sim-user-commands-system"
+      name="gz::sim::systems::UserCommands">
+    </plugin>
+    <plugin
+      filename="gz-sim-scene-broadcaster-system"
+      name="gz::sim::systems::SceneBroadcaster">
+    </plugin>
+
+    <!-- Global light source -->
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.85 0.85 0.85 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <attenuation>
+        <range>1000</range>
+        <constant>0.9</constant>
+        <linear>0.01</linear>
+        <quadratic>0.001</quadratic>
+      </attenuation>
+      <direction>-0.3 0.2 -0.9</direction>
+    </light>
+
+    <!-- Base externa do ambiente -->
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>30 20</size>
+            </plane>
+          </geometry>
+        </collision>
+        <visual name="visual_floor">
+          <pose>0 0 -0.002 0 0 0</pose>
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>30 20</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.75 0.75 0.75 1</ambient>
+            <diffuse>0.75 0.75 0.75 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ================================================================= -->
+    <!-- PISTA MINI-CIDADE ROBOCAR RACE 2026 (13.0 m x 9.0 m)              -->
+    <!-- ================================================================= -->
+    <model name="minicidade_asfalto">
+      <static>true</static>
+      <pose>0 0 0 0 0 0</pose>
+      <link name="link">
+        <!-- Carpete cinza-escuro/preto 13.0m x 9.0m -->
+        <visual name="carpete_asfalto">
+          <pose>0 0 0.001 0 0 0</pose>
+          <geometry>
+            <box><size>13.0 9.0 0.002</size></box>
+          </geometry>
+          <material>
+            <ambient>0.18 0.18 0.19 1</ambient>
+            <diffuse>0.22 0.22 0.24 1</diffuse>
+          </material>
+        </visual>
+
+        <!-- Linhas brancas de delimitação externa (13.0m x 9.0m) -->
+        <visual name="borda_norte">
+          <pose>0 4.49 0.0025 0 0 0</pose>
+          <geometry><box><size>13.0 0.02 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="borda_sul">
+          <pose>0 -4.49 0.0025 0 0 0</pose>
+          <geometry><box><size>13.0 0.02 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="borda_oeste">
+          <pose>-6.49 0 0.0025 0 0 0</pose>
+          <geometry><box><size>0.02 9.0 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="borda_leste">
+          <pose>6.49 0 0.0025 0 0 0</pose>
+          <geometry><box><size>0.02 9.0 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+
+        <!-- 4 Quarteirões (4.0m x 2.0m cada, altura de calçada 2 cm) -->
+        <collision name="col_quarteirao_nw">
+          <pose>-3.50 2.50 0.01 0 0 0</pose>
+          <geometry><box><size>4.0 2.0 0.02</size></box></geometry>
+        </collision>
+        <visual name="vis_quarteirao_nw">
+          <pose>-3.50 2.50 0.01 0 0 0</pose>
+          <geometry><box><size>4.0 2.0 0.02</size></box></geometry>
+          <material><ambient>0.48 0.28 0.18 1</ambient><diffuse>0.55 0.32 0.20 1</diffuse></material>
+        </visual>
+
+        <collision name="col_quarteirao_ne">
+          <pose>3.50 2.50 0.01 0 0 0</pose>
+          <geometry><box><size>4.0 2.0 0.02</size></box></geometry>
+        </collision>
+        <visual name="vis_quarteirao_ne">
+          <pose>3.50 2.50 0.01 0 0 0</pose>
+          <geometry><box><size>4.0 2.0 0.02</size></box></geometry>
+          <material><ambient>0.48 0.28 0.18 1</ambient><diffuse>0.55 0.32 0.20 1</diffuse></material>
+        </visual>
+
+        <collision name="col_quarteirao_sw">
+          <pose>-3.50 -2.50 0.01 0 0 0</pose>
+          <geometry><box><size>4.0 2.0 0.02</size></box></geometry>
+        </collision>
+        <visual name="vis_quarteirao_sw">
+          <pose>-3.50 -2.50 0.01 0 0 0</pose>
+          <geometry><box><size>4.0 2.0 0.02</size></box></geometry>
+          <material><ambient>0.48 0.28 0.18 1</ambient><diffuse>0.55 0.32 0.20 1</diffuse></material>
+        </visual>
+
+        <collision name="col_quarteirao_se">
+          <pose>3.50 -2.50 0.01 0 0 0</pose>
+          <geometry><box><size>4.0 2.0 0.02</size></box></geometry>
+        </collision>
+        <visual name="vis_quarteirao_se">
+          <pose>3.50 -2.50 0.01 0 0 0</pose>
+          <geometry><box><size>4.0 2.0 0.02</size></box></geometry>
+          <material><ambient>0.48 0.28 0.18 1</ambient><diffuse>0.55 0.32 0.20 1</diffuse></material>
+        </visual>
+
+        <!-- Canteiros Centrais Verdes -->
+        <collision name="col_canteiro_norte">
+          <pose>0.0 2.50 0.01 0 0 0</pose>
+          <geometry><box><size>1.0 2.0 0.02</size></box></geometry>
+        </collision>
+        <visual name="vis_canteiro_norte">
+          <pose>0.0 2.50 0.01 0 0 0</pose>
+          <geometry><box><size>1.0 2.0 0.02</size></box></geometry>
+          <material><ambient>0.20 0.38 0.15 1</ambient><diffuse>0.25 0.45 0.18 1</diffuse></material>
+        </visual>
+
+        <collision name="col_canteiro_sul">
+          <pose>0.0 -2.50 0.01 0 0 0</pose>
+          <geometry><box><size>1.0 2.0 0.02</size></box></geometry>
+        </collision>
+        <visual name="vis_canteiro_sul">
+          <pose>0.0 -2.50 0.01 0 0 0</pose>
+          <geometry><box><size>1.0 2.0 0.02</size></box></geometry>
+          <material><ambient>0.20 0.38 0.15 1</ambient><diffuse>0.25 0.45 0.18 1</diffuse></material>
+        </visual>
+
+        <collision name="col_canteiro_oeste">
+          <pose>-3.50 0.0 0.01 0 0 0</pose>
+          <geometry><box><size>4.0 1.4 0.02</size></box></geometry>
+        </collision>
+        <visual name="vis_canteiro_oeste">
+          <pose>-3.50 0.0 0.01 0 0 0</pose>
+          <geometry><box><size>4.0 1.4 0.02</size></box></geometry>
+          <material><ambient>0.20 0.38 0.15 1</ambient><diffuse>0.25 0.45 0.18 1</diffuse></material>
+        </visual>
+
+        <collision name="col_canteiro_leste">
+          <pose>3.50 0.0 0.01 0 0 0</pose>
+          <geometry><box><size>4.0 1.4 0.02</size></box></geometry>
+        </collision>
+        <visual name="vis_canteiro_leste">
+          <pose>3.50 0.0 0.01 0 0 0</pose>
+          <geometry><box><size>4.0 1.4 0.02</size></box></geometry>
+          <material><ambient>0.20 0.38 0.15 1</ambient><diffuse>0.25 0.45 0.18 1</diffuse></material>
+        </visual>
+
+        <!-- Rotatória Central "Fatec" (Ø 1.40m -> raio 0.70m, deixando 80cm de pista em volta) -->
+        <collision name="col_rotatoria_fatec">
+          <pose>0.0 0.0 0.25 0 0 0</pose>
+          <geometry><cylinder><radius>0.70</radius><length>0.50</length></cylinder></geometry>
+        </collision>
+        <visual name="vis_rotatoria_fatec">
+          <pose>0.0 0.0 0.25 0 0 0</pose>
+          <geometry><cylinder><radius>0.70</radius><length>0.50</length></cylinder></geometry>
+          <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.90 0.90 0.90 1</diffuse></material>
+        </visual>
+
+        <!-- Faixa de Largada / Chegada em (3.50, 4.00) -->
+        <visual name="faixa_largada_chegada">
+          <pose>3.50 4.00 0.003 0 0 0</pose>
+          <geometry><box><size>0.12 1.00 0.001</size></box></geometry>
+          <material><ambient>1.0 1.0 1.0 1</ambient><diffuse>1.0 1.0 1.0 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+
+    <!-- listras: gerado por trekking_tools.gazebo_harness generate-stripes; não edite à mão -->
+    <model name="listras_eixo">
+      <static>true</static>
+      <link name="link">
+        <visual name="traco_000">
+          <pose>-5.3000 -4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_001">
+          <pose>-5.0000 -4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_002">
+          <pose>-4.7000 -4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_003">
+          <pose>-4.4000 -4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_004">
+          <pose>-4.1000 -4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_005">
+          <pose>-3.8000 -4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_006">
+          <pose>-3.5000 -4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_007">
+          <pose>-3.2000 -4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_008">
+          <pose>-2.9000 -4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_009">
+          <pose>-2.6000 -4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_010">
+          <pose>-2.3000 -4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_011">
+          <pose>-2.0000 -4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_012">
+          <pose>-1.7000 -4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_013">
+          <pose>-0.3000 -4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_014">
+          <pose>0.0000 -4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_015">
+          <pose>0.3000 -4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_016">
+          <pose>1.7000 -4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_017">
+          <pose>2.0000 -4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_018">
+          <pose>2.3000 -4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_019">
+          <pose>2.6000 -4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_020">
+          <pose>2.9000 -4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_021">
+          <pose>3.2000 -4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_022">
+          <pose>3.5000 -4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_023">
+          <pose>3.8000 -4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_024">
+          <pose>4.1000 -4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_025">
+          <pose>4.4000 -4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_026">
+          <pose>4.7000 -4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_027">
+          <pose>5.0000 -4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_028">
+          <pose>5.3000 -4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_029">
+          <pose>-5.3000 -1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_030">
+          <pose>-5.0000 -1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_031">
+          <pose>-4.7000 -1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_032">
+          <pose>-4.4000 -1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_033">
+          <pose>-4.1000 -1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_034">
+          <pose>-3.8000 -1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_035">
+          <pose>-3.5000 -1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_036">
+          <pose>-3.2000 -1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_037">
+          <pose>-2.9000 -1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_038">
+          <pose>-2.6000 -1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_039">
+          <pose>-2.3000 -1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_040">
+          <pose>-2.0000 -1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_041">
+          <pose>-1.7000 -1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_042">
+          <pose>-0.3000 -1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_043">
+          <pose>0.0000 -1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_044">
+          <pose>0.3000 -1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_045">
+          <pose>1.7000 -1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_046">
+          <pose>2.0000 -1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_047">
+          <pose>2.3000 -1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_048">
+          <pose>2.6000 -1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_049">
+          <pose>2.9000 -1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_050">
+          <pose>3.2000 -1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_051">
+          <pose>3.5000 -1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_052">
+          <pose>3.8000 -1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_053">
+          <pose>4.1000 -1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_054">
+          <pose>4.4000 -1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_055">
+          <pose>4.7000 -1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_056">
+          <pose>5.0000 -1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_057">
+          <pose>5.3000 -1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_058">
+          <pose>-5.3000 1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_059">
+          <pose>-5.0000 1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_060">
+          <pose>-4.7000 1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_061">
+          <pose>-4.4000 1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_062">
+          <pose>-4.1000 1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_063">
+          <pose>-3.8000 1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_064">
+          <pose>-3.5000 1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_065">
+          <pose>-3.2000 1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_066">
+          <pose>-2.9000 1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_067">
+          <pose>-2.6000 1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_068">
+          <pose>-2.3000 1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_069">
+          <pose>-2.0000 1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_070">
+          <pose>-1.7000 1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_071">
+          <pose>-0.3000 1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_072">
+          <pose>0.0000 1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_073">
+          <pose>0.3000 1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_074">
+          <pose>1.7000 1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_075">
+          <pose>2.0000 1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_076">
+          <pose>2.3000 1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_077">
+          <pose>2.6000 1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_078">
+          <pose>2.9000 1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_079">
+          <pose>3.2000 1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_080">
+          <pose>3.5000 1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_081">
+          <pose>3.8000 1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_082">
+          <pose>4.1000 1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_083">
+          <pose>4.4000 1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_084">
+          <pose>4.7000 1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_085">
+          <pose>5.0000 1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_086">
+          <pose>5.3000 1.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_087">
+          <pose>-5.3000 4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_088">
+          <pose>-5.0000 4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_089">
+          <pose>-4.7000 4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_090">
+          <pose>-4.4000 4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_091">
+          <pose>-4.1000 4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_092">
+          <pose>-3.8000 4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_093">
+          <pose>-3.5000 4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_094">
+          <pose>-3.2000 4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_095">
+          <pose>-2.9000 4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_096">
+          <pose>-2.6000 4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_097">
+          <pose>-2.3000 4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_098">
+          <pose>-2.0000 4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_099">
+          <pose>-1.7000 4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_100">
+          <pose>-0.3000 4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_101">
+          <pose>0.0000 4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_102">
+          <pose>0.3000 4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_103">
+          <pose>1.7000 4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_104">
+          <pose>2.0000 4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_105">
+          <pose>2.3000 4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_106">
+          <pose>2.6000 4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_107">
+          <pose>2.9000 4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_108">
+          <pose>3.2000 4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_109">
+          <pose>3.5000 4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_110">
+          <pose>3.8000 4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_111">
+          <pose>4.1000 4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_112">
+          <pose>4.4000 4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_113">
+          <pose>4.7000 4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_114">
+          <pose>5.0000 4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_115">
+          <pose>5.3000 4.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.15 0.03 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_116">
+          <pose>-6.0000 -3.4000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_117">
+          <pose>-6.0000 -3.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_118">
+          <pose>-6.0000 -2.8000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_119">
+          <pose>-6.0000 -2.5000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_120">
+          <pose>-6.0000 -2.2000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_121">
+          <pose>-6.0000 -1.9000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_122">
+          <pose>-6.0000 -1.6000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_123">
+          <pose>-6.0000 -0.6000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_124">
+          <pose>-6.0000 -0.3000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_125">
+          <pose>-6.0000 0.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_126">
+          <pose>-6.0000 0.3000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_127">
+          <pose>-6.0000 0.6000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_128">
+          <pose>-6.0000 1.6000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_129">
+          <pose>-6.0000 1.9000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_130">
+          <pose>-6.0000 2.2000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_131">
+          <pose>-6.0000 2.5000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_132">
+          <pose>-6.0000 2.8000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_133">
+          <pose>-6.0000 3.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_134">
+          <pose>-6.0000 3.4000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_135">
+          <pose>-1.0000 -3.4000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_136">
+          <pose>-1.0000 -3.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_137">
+          <pose>-1.0000 -2.8000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_138">
+          <pose>-1.0000 -2.5000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_139">
+          <pose>-1.0000 -2.2000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_140">
+          <pose>-1.0000 -1.9000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_141">
+          <pose>-1.0000 -1.6000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_142">
+          <pose>-1.0000 -0.6000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_143">
+          <pose>-1.0000 -0.3000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_144">
+          <pose>-1.0000 0.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_145">
+          <pose>-1.0000 0.3000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_146">
+          <pose>-1.0000 0.6000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_147">
+          <pose>-1.0000 1.6000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_148">
+          <pose>-1.0000 1.9000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_149">
+          <pose>-1.0000 2.2000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_150">
+          <pose>-1.0000 2.5000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_151">
+          <pose>-1.0000 2.8000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_152">
+          <pose>-1.0000 3.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_153">
+          <pose>-1.0000 3.4000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_154">
+          <pose>1.0000 -3.4000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_155">
+          <pose>1.0000 -3.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_156">
+          <pose>1.0000 -2.8000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_157">
+          <pose>1.0000 -2.5000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_158">
+          <pose>1.0000 -2.2000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_159">
+          <pose>1.0000 -1.9000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_160">
+          <pose>1.0000 -1.6000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_161">
+          <pose>1.0000 -0.6000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_162">
+          <pose>1.0000 -0.3000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_163">
+          <pose>1.0000 0.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_164">
+          <pose>1.0000 0.3000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_165">
+          <pose>1.0000 0.6000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_166">
+          <pose>1.0000 1.6000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_167">
+          <pose>1.0000 1.9000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_168">
+          <pose>1.0000 2.2000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_169">
+          <pose>1.0000 2.5000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_170">
+          <pose>1.0000 2.8000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_171">
+          <pose>1.0000 3.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_172">
+          <pose>1.0000 3.4000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_173">
+          <pose>6.0000 -3.4000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_174">
+          <pose>6.0000 -3.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_175">
+          <pose>6.0000 -2.8000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_176">
+          <pose>6.0000 -2.5000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_177">
+          <pose>6.0000 -2.2000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_178">
+          <pose>6.0000 -1.9000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_179">
+          <pose>6.0000 -1.6000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_180">
+          <pose>6.0000 -0.6000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_181">
+          <pose>6.0000 -0.3000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_182">
+          <pose>6.0000 0.0000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_183">
+          <pose>6.0000 0.3000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_184">
+          <pose>6.0000 0.6000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_185">
+          <pose>6.0000 1.6000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_186">
+          <pose>6.0000 1.9000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_187">
+          <pose>6.0000 2.2000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_188">
+          <pose>6.0000 2.5000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_189">
+          <pose>6.0000 2.8000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_190">
+          <pose>6.0000 3.1000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+        <visual name="traco_191">
+          <pose>6.0000 3.4000 0.0025 0 0 0</pose>
+          <geometry><box><size>0.03 0.15 0.001</size></box></geometry>
+          <material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <!-- fim das listras -->
+
+  
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+
+    <!-- Gerado por trekking_tools.gazebo_harness: semáforo e placas do roteiro -->
+    <include>
+      <uri>model://semaforo_largada</uri>
+      <name>semaforo_largada</name>
+      <pose>2.0000 4.6500 0.0000 0.0000 0.0000 0.0000</pose>
+    </include>
+    <include>
+      <uri>model://lamp_lit_red</uri>
+      <name>lamp_lit_red</name>
+      <pose>2.0000 4.6500 -1.0000 0.0000 0.0000 0.0000</pose>
+    </include>
+    <include>
+      <uri>model://lamp_lit_yellow</uri>
+      <name>lamp_lit_yellow</name>
+      <pose>2.0000 4.6500 -1.0000 0.0000 0.0000 0.0000</pose>
+    </include>
+    <include>
+      <uri>model://lamp_lit_green</uri>
+      <name>lamp_lit_green</name>
+      <pose>2.0000 4.6500 -1.0000 0.0000 0.0000 0.0000</pose>
+    </include>
+    <include>
+      <uri>model://placa_no_straight</uri>
+      <name>placa_1</name>
+      <pose>0.7500 4.6500 0.0000 0.0000 0.0000 0.0000</pose>
+    </include>
+    <include>
+      <uri>model://placa_right</uri>
+      <name>placa_2</name>
+      <pose>0.3000 1.6500 0.0000 0.0000 0.0000 1.5708</pose>
+    </include>
+    <include>
+      <uri>model://placa_straight</uri>
+      <name>placa_3</name>
+      <pose>-2.2000 1.7500 0.0000 0.0000 0.0000 0.0000</pose>
+    </include>
+    <include>
+      <uri>model://placa_left</uri>
+      <name>placa_4</name>
+      <pose>-6.5800 1.7500 0.0000 0.0000 0.0000 0.0000</pose>
+    </include>
+    <include>
+      <uri>model://placa_no_straight</uri>
+      <name>placa_5</name>
+      <pose>-6.6500 -1.3500 0.0000 0.0000 0.0000 1.5708</pose>
+    </include>
+    <include>
+      <uri>model://placa_no_right</uri>
+      <name>placa_6</name>
+      <pose>-0.4200 -1.7500 0.0000 0.0000 0.0000 3.1416</pose>
+    </include>
+    <include>
+      <uri>model://placa_no_left</uri>
+      <name>placa_7</name>
+      <pose>1.5800 -1.7500 0.0000 0.0000 0.0000 3.1416</pose>
+    </include>
+    <include>
+      <uri>model://placa_left</uri>
+      <name>placa_8</name>
+      <pose>6.5800 -1.7500 0.0000 0.0000 0.0000 3.1416</pose>
+    </include>
+    <include>
+      <uri>model://placa_straight</uri>
+      <name>placa_9</name>
+      <pose>6.6500 1.3500 0.0000 0.0000 0.0000 -1.5708</pose>
+    </include>
+    <include>
+      <uri>model://placa_left</uri>
+      <name>placa_10</name>
+      <pose>6.6500 4.2500 0.0000 0.0000 0.0000 -1.5708</pose>
+    </include>
+
+  </world>
+</sdf>

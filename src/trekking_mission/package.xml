@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>trekking_mission</name>
+  <version>0.1.0</version>
+  <description>Máquina de estados da prova</description>
+  <maintainer email="robocar@localhost.localdomain">Equipe RoboCar</maintainer>
+  <license>MIT</license>
+  <exec_depend>trekking_core</exec_depend>
+  <exec_depend>trekking_navigation</exec_depend>
+  <exec_depend>trekking_perception</exec_depend>
+  <exec_depend>trekking_transport</exec_depend>
+  <exec_depend>trekking_interfaces</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>

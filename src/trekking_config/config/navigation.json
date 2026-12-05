@@ -1,0 +1,29 @@
+{
+  "start_finish": {
+    "x_m": 3.5,
+    "y_m": 4.25,
+    "yaw_rad": 3.14159265
+  },
+  "street_x_m": [-6.0, -1.0, 1.0, 6.0],
+  "street_y_m": [-4.0, -1.1, 1.1, 4.0],
+  "street_x_width_m": [1.0, 1.0, 1.0, 1.0],
+  "street_y_width_m": [1.0, 0.8, 0.8, 1.0],
+  "drive_side": "right",
+  "prohibition_priority": ["straight", "right", "left"],
+  "goal_tolerance_m": 0.18,
+  "corner_turn_radius_m": 0.28,
+  "corner_slowdown_radius_m": 0.8,
+  "loop": false,
+  "cruise_speed_m_s": 0.45,
+  "corner_speed_m_s": 0.29,
+  "k_crosstrack": 1.2,
+  "kp_yaw": 1.6,
+  "cross_track_lookahead_m": 0.25,
+  "min_segment_length_m": 0.25,
+  "heading_mode_distance_m": 0.2,
+  "corner_heading_error_rad": 0.436,
+  "waypoints": [
+    {"name": "passagem_leste_sul", "x_m": 6.0, "y_m": -1.1},
+    {"name": "largada_chegada", "x_m": 3.5, "y_m": 4.25}
+  ]
+}

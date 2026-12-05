@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<sdf version="1.8">
+  <model name="placa_right">
+    <static>true</static>
+    <link name="link">
+      <visual name="face">
+        <pose>0 0 0.3 0 0 0</pose>
+        <geometry><box><size>0.005 0.2 0.2</size></box></geometry>
+        <material>
+          <pbr><metal>
+            <albedo_map>model://placa_right/materials/textures/right.png</albedo_map>
+            <emissive_map>model://placa_right/materials/textures/right.png</emissive_map>
+            <metalness>0.0</metalness>
+            <roughness>1.0</roughness>
+          </metal></pbr>
+        </material>
+      </visual>
+      <visual name="verso">
+        <pose>-0.0045 0 0.3 0 0 0</pose>
+        <geometry><box><size>0.004 0.2 0.2</size></box></geometry>
+        <material><ambient>0.3 0.3 0.3 1</ambient><diffuse>0.3 0.3 0.3 1</diffuse></material>
+      </visual>
+      <visual name="poste">
+        <pose>-0.008 0 0.1 0 0 0</pose>
+        <geometry><box><size>0.01 0.01 0.2</size></box></geometry>
+        <material><ambient>0.3 0.3 0.3 1</ambient><diffuse>0.3 0.3 0.3 1</diffuse></material>
+      </visual>
+    </link>
+  </model>
+</sdf>

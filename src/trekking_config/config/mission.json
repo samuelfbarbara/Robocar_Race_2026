@@ -1,0 +1,14 @@
+{
+  "perception_period_s": 0.1,
+  "camera_stale_timeout_s": 0.5,
+  "sign_window_min_m": 0.8,
+  "sign_window_max_m": 2.5,
+  "sign_min_confidence": 0.8,
+  "sign_confirm_count": 3,
+  "sign_vote_window_s": 2.0,
+  "sign_depth_range_m": [0.6, 3.0],
+  "sign_wait_timeout_s": 5.0,
+  "min_corners_before_finish": 3,
+  "perception_join_timeout_s": 2.0,
+  "finish_radius_m": 0.18
+}
