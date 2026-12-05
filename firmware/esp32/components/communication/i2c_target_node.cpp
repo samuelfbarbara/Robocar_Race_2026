@@ -101,7 +101,8 @@ void I2cTargetNode::receive_loop() {
 
 void I2cTargetNode::send_status() {
     taskENTER_CRITICAL(&lock_);
-    const uint16_t flags = flags_ | (crc_error_ ? trekking_i2c::crc_error_last_rx : 0);
+    const uint16_t flags = flags_ | trekking_i2c::three_axis_command
+                          | (crc_error_ ? trekking_i2c::crc_error_last_rx : 0);
     const auto status = trekking_i2c::encode_status(sequence_, flags, left_ticks_, right_ticks_);
     taskEXIT_CRITICAL(&lock_);
 

@@ -11,11 +11,11 @@ import math
 from collections.abc import Callable
 
 from trekking_core.backend import RobotStatus
-from trekking_core.kinematics import rear_wheel_speeds_rad_s
 from trekking_core.protocol import (
     COMMAND_REGISTER,
     STATUS_REGISTER,
     STATUS_SIZE_BYTES,
+    CommandPacket,
     CrcMismatchError,
     DriveMode,
     ProtocolError,
@@ -29,7 +29,7 @@ from trekking_core.settings import BridgeConfig, VehicleConfig
 from trekking_hardware.esp32_i2c import Esp32I2cBackend
 
 SEQ_MODULUS = 256
-ENABLED_MODES = (DriveMode.VELOCITY_DIFF_RAD_S, DriveMode.ACKERMANN_V_STEER)
+STOP_COMMAND = CommandPacket(DriveMode.STOP_ESTOP, 0.0, 0.0, 0.0)
 
 
 class MockEsp32Device:
@@ -44,12 +44,8 @@ class MockEsp32Device:
                  initial_enc_ticks: tuple[int, int] = (0, 0)):
         self._bridge = bridge
         self._vehicle = vehicle
-        # O mock representa um carro já calibrado: a diferença das rodas segue a bitola efetiva da odometria.
-        self._calibrated_vehicle = dataclasses.replace(vehicle, track_width_rear_m=vehicle.odom_track_width_m)
         self._clock = clock
-        self._mode = DriveMode.STOP_ESTOP
-        self._a = 0.0
-        self._b = 0.0
+        self._command = STOP_COMMAND
         self._last_valid_command_s: float | None = None
         self._watchdog_tripped = False
         self._crc_error_last_rx = False
@@ -61,7 +57,7 @@ class MockEsp32Device:
 
     @property
     def mode(self) -> DriveMode:
-        return self._mode
+        return self._command.mode
 
     def corrupt_next_status(self) -> None:
         """Faz o próximo status lido sair com o CRC errado."""
@@ -82,7 +78,7 @@ class MockEsp32Device:
             return
         self._crc_error_last_rx = False
         self._watchdog_tripped = False
-        self._mode, self._a, self._b = packet.mode, packet.a, packet.b
+        self._command = STOP_COMMAND if packet.mode is DriveMode.STOP_ESTOP else packet
         self._last_valid_command_s = self._clock()
 
     def write_read(self, address: int, data: bytes, read_size: int) -> bytes:
@@ -122,18 +118,14 @@ class MockEsp32Device:
             return
         if self._clock() - self._last_valid_command_s > self._bridge.esp32_watchdog_timeout_s:
             self._watchdog_tripped = True
-            self._mode, self._a, self._b = DriveMode.STOP_ESTOP, 0.0, 0.0
+            self._command = STOP_COMMAND
 
     def _wheel_speeds_rad_s(self) -> tuple[float, float]:
-        if self._mode is DriveMode.ACKERMANN_V_STEER:
-            return tuple(rear_wheel_speeds_rad_s(self._a, self._b, self._calibrated_vehicle))
-        if self._mode is DriveMode.VELOCITY_DIFF_RAD_S:
-            return self._a, self._b
-        return 0.0, 0.0
+        return self._command.left_rad_s, self._command.right_rad_s
 
     def _flags(self) -> StatusFlags:
-        flags = StatusFlags(0)
-        if self._mode in ENABLED_MODES:
+        flags = StatusFlags.THREE_AXIS_COMMAND
+        if self._command.left_rad_s or self._command.right_rad_s:
             flags |= StatusFlags.MOTOR_ENABLED
         if self._watchdog_tripped:
             flags |= StatusFlags.WATCHDOG_TRIPPED
@@ -147,7 +139,9 @@ class MockEsp32Backend(Esp32I2cBackend):
 
     def __init__(self, bridge: BridgeConfig, vehicle: VehicleConfig, clock: Callable[[], float]):
         self.device = MockEsp32Device(bridge, vehicle, clock)
-        super().__init__(self.device, bridge, vehicle, clock)
+        # O mock representa um carro já calibrado pela bitola efetiva da odometria.
+        calibrated_vehicle = dataclasses.replace(vehicle, track_width_rear_m=vehicle.odom_track_width_m)
+        super().__init__(self.device, bridge, calibrated_vehicle, clock)
 
 
 class FreeRunningMockEsp32Backend(MockEsp32Backend):

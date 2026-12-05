@@ -3,22 +3,25 @@
 Este é o único módulo que importa `smbus2`. O laço de 50 Hz não vive aqui: o chamador
 envia a cada `command_period_s`.
 """
+import math
 import re
 from collections.abc import Callable
 from time import sleep
 
 from trekking_core.backend import DriveCommand, I2cBus, LinkLostError, RobotStatus
-from trekking_core.kinematics import rear_wheel_speeds_rad_s
 from trekking_core.protocol import (
     STATUS_REGISTER,
     STATUS_SIZE_BYTES,
     CommandPacket,
     CrcMismatchError,
     DriveMode,
+    StatusFlags,
     decode_status,
     encode_command,
 )
 from trekking_core.settings import I2C_STATUS_PREPARE_S, BridgeConfig, VehicleConfig
+
+from .ackermann import setpoint_from_steering
 
 I2C_BUS_PATH_PATTERN = re.compile(r"/dev/i2c-(\d+)")
 
@@ -41,27 +44,28 @@ class Esp32I2cBackend:
         return 1 / self._bridge.command_rate_hz
 
     def send(self, command: DriveCommand) -> None:
-        """Valida contra os limites do veículo e escreve o comando.
-
-        No modo `ACKERMANN_V_STEER` envia `(v, δ)`; no modo `VELOCITY_DIFF_RAD_S`, as rodas traseiras
-        em rad/s. Levanta `ValueError` (sem escrever) se algum valor exceder os limites ou não for finito.
-        """
+        """Converte o comando interno em referências e aplica os limites do veículo."""
         if not abs(command.speed_m_s) <= self._vehicle.max_speed_m_s:
             raise ValueError(f"speed_m_s={command.speed_m_s} excede max_speed_m_s={self._vehicle.max_speed_m_s}")
         if not abs(command.steer_rad) <= self._vehicle.max_steer_rad:
             raise ValueError(f"steer_rad={command.steer_rad} excede max_steer_rad={self._vehicle.max_steer_rad}")
-        if self._bridge.drive_mode is DriveMode.ACKERMANN_V_STEER:
-            packet = CommandPacket(DriveMode.ACKERMANN_V_STEER, command.speed_m_s, command.steer_rad)
-        else:
-            left_rad_s, right_rad_s = rear_wheel_speeds_rad_s(command.speed_m_s, command.steer_rad, self._vehicle)
-            if not max(abs(left_rad_s), abs(right_rad_s)) <= self._vehicle.max_wheel_rad_s:
-                raise ValueError(f"rodas ({left_rad_s}, {right_rad_s}) rad/s excedem "
-                                 f"max_wheel_rad_s={self._vehicle.max_wheel_rad_s}")
-            packet = CommandPacket(DriveMode.VELOCITY_DIFF_RAD_S, left_rad_s, right_rad_s)
+        targets = setpoint_from_steering(command.speed_m_s, command.steer_rad, self._vehicle)
+        self.send_targets(targets.left_rad_s, targets.right_rad_s, targets.steer_rad)
+
+    def send_targets(self, left_rad_s: float, right_rad_s: float, steer_rad: float) -> None:
+        """Envia as três referências juntas, preservando os valores já calculados pelo ROS."""
+        if not all(math.isfinite(value) for value in (left_rad_s, right_rad_s, steer_rad)):
+            raise ValueError("Referências das rodas e do esterço devem ser finitas")
+        if max(abs(left_rad_s), abs(right_rad_s)) > self._vehicle.max_wheel_rad_s + 1e-9:
+            raise ValueError(f"Referências excedem max_wheel_rad_s={self._vehicle.max_wheel_rad_s}")
+        if abs(steer_rad) > self._vehicle.max_steer_rad:
+            raise ValueError(f"steer_rad={steer_rad} excede max_steer_rad={self._vehicle.max_steer_rad}")
+        packet = CommandPacket(self._bridge.drive_mode, left_rad_s, right_rad_s, steer_rad)
         self._bus.write(self._bridge.i2c_address, encode_command(packet))
 
     def stop(self) -> None:
-        self._bus.write(self._bridge.i2c_address, encode_command(CommandPacket(DriveMode.STOP_ESTOP, 0.0, 0.0)))
+        packet = CommandPacket(DriveMode.STOP_ESTOP, 0.0, 0.0, 0.0)
+        self._bus.write(self._bridge.i2c_address, encode_command(packet))
 
     def read_status(self) -> RobotStatus:
         """Lê e decodifica o status.
@@ -79,6 +83,8 @@ class Esp32I2cBackend:
                 raise LinkLostError(f"{self._consecutive_crc_errors} CRCs inválidos seguidos") from exc
             raise
         self._consecutive_crc_errors = 0
+        if StatusFlags.THREE_AXIS_COMMAND not in packet.flags:
+            raise LinkLostError("Firmware ESP32 incompatível: falta suporte ao comando I²C com três referências")
         if packet.seq != self._last_seq:
             self._last_seq = packet.seq
             self._last_seq_change_s = now_s

@@ -18,8 +18,7 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
     "${ROS_CONFIG_DIR}/vehicle.json" "${ROS_CONFIG_DIR}/bridge.json")
 file(READ "${ROS_CONFIG_DIR}/vehicle.json" vehicle_json)
 file(READ "${ROS_CONFIG_DIR}/bridge.json" bridge_json)
-foreach(parameter IN ITEMS wheelbase_m track_width_rear_m wheel_radius_m max_steer_rad
-                           max_speed_m_s max_wheel_rad_s encoder_ticks_per_rev)
+foreach(parameter IN ITEMS max_steer_rad max_wheel_rad_s encoder_ticks_per_rev)
     string(JSON ${parameter} GET "${vehicle_json}" "${parameter}" value)
 endforeach()
 string(JSON watchdog_s GET "${bridge_json}" esp32_watchdog_timeout_s)

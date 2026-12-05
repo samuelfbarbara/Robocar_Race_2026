@@ -4,8 +4,7 @@
 
 namespace vehicle_profile {
 constexpr trekking_drive::Limits drive{
-    @wheelbase_m@, @track_width_rear_m@, @wheel_radius_m@,
-    @max_steer_rad@, @max_speed_m_s@, @max_wheel_rad_s@,
+    @max_steer_rad@, @max_wheel_rad_s@,
 };
 constexpr float ticks_per_rev = @encoder_ticks_per_rev@;
 constexpr int64_t watchdog_timeout_us = static_cast<int64_t>(@watchdog_s@ * 1000000.0);

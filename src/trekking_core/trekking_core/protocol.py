@@ -1,4 +1,4 @@
-"""Codec binário do contrato I2C ESP32 e Raspberry Pi 5 (`PROJECT.md` 6.1).
+"""Codec binário do contrato I2C entre a ESP32 e a Raspberry Pi 5.
 
 Little-endian. O primeiro byte de cada pacote é o registrador e entra no CRC-8/SMBUS,
 que cobre todos os bytes anteriores a ele. Este módulo é a única implementação do
@@ -11,22 +11,20 @@ from enum import IntEnum, IntFlag
 
 COMMAND_REGISTER = 0x10
 STATUS_REGISTER = 0x01
-COMMAND_SIZE_BYTES = 11
+COMMAND_SIZE_BYTES = 15
 STATUS_SIZE_BYTES = 13
 CRC8_POLYNOMIAL = 0x07
 INT32_HALF_SPAN = 2 ** 31
 INT32_MIN = -INT32_HALF_SPAN
 INT32_MAX = INT32_HALF_SPAN - 1
 
-_COMMAND_BODY = struct.Struct("<BBff")
+_COMMAND_BODY = struct.Struct("<BBfff")
 _STATUS_BODY = struct.Struct("<BBHii")
 
 
 class DriveMode(IntEnum):
     STOP_ESTOP = 0
-    VELOCITY_DIFF_RAD_S = 1
-    ACKERMANN_V_STEER = 2
-    OPEN_LOOP_PWM = 3
+    WHEEL_SPEEDS_AND_STEER = 4
 
 
 class StatusFlags(IntFlag):
@@ -35,6 +33,7 @@ class StatusFlags(IntFlag):
     ESTOP_ACTIVE = 4
     CRC_ERROR_LAST_RX = 8
     ENCODER_FAULT = 16
+    THREE_AXIS_COMMAND = 32
 
 
 _KNOWN_FLAGS_MASK = sum(StatusFlags)
@@ -50,10 +49,11 @@ class CrcMismatchError(ProtocolError):
 
 @dataclass(frozen=True)
 class CommandPacket:
-    """Comando ao ESP32. `a` e `b` dependem de `mode` (`PROJECT.md` 6.1)."""
+    """Referências de roda em rad/s e de esterço em rad no mesmo pacote."""
     mode: DriveMode
-    a: float
-    b: float
+    left_rad_s: float
+    right_rad_s: float
+    steer_rad: float
 
 
 @dataclass(frozen=True)
@@ -91,24 +91,25 @@ def _check_frame(raw: bytes, size: int, register: int) -> None:
 
 
 def encode_command(packet: CommandPacket) -> bytes:
-    """Serializa o comando em 11 bytes. Levanta `ProtocolError` se `a` ou `b` não for finito."""
-    if not (math.isfinite(packet.a) and math.isfinite(packet.b)):
-        raise ProtocolError(f"Campos a e b devem ser finitos, recebeu a={packet.a}, b={packet.b}")
-    body = _COMMAND_BODY.pack(COMMAND_REGISTER, int(packet.mode), packet.a, packet.b)
+    """Serializa o comando em 15 bytes após validar as três referências."""
+    targets = packet.left_rad_s, packet.right_rad_s, packet.steer_rad
+    if not all(math.isfinite(value) for value in targets):
+        raise ProtocolError(f"left_rad_s, right_rad_s e steer_rad devem ser finitos, recebeu {targets}")
+    body = _COMMAND_BODY.pack(COMMAND_REGISTER, int(packet.mode), *targets)
     return body + bytes([crc8_smbus(body)])
 
 
 def decode_command(raw: bytes) -> CommandPacket:
-    """Valida tamanho, registrador, CRC, modo e finitude de um comando de 11 bytes."""
+    """Valida tamanho, registrador, CRC, modo e os três valores de um comando."""
     _check_frame(raw, COMMAND_SIZE_BYTES, COMMAND_REGISTER)
-    _, mode, a, b = _COMMAND_BODY.unpack(raw[:-1])
-    if not (math.isfinite(a) and math.isfinite(b)):
-        raise ProtocolError(f"Campos a e b devem ser finitos, recebeu a={a}, b={b}")
+    _, mode, left_rad_s, right_rad_s, steer_rad = _COMMAND_BODY.unpack(raw[:-1])
+    if not all(math.isfinite(value) for value in (left_rad_s, right_rad_s, steer_rad)):
+        raise ProtocolError("left_rad_s, right_rad_s e steer_rad devem ser finitos")
     try:
         drive_mode = DriveMode(mode)
     except ValueError as exc:
         raise ProtocolError(f"Modo desconhecido: {mode}") from exc
-    return CommandPacket(drive_mode, a, b)
+    return CommandPacket(drive_mode, left_rad_s, right_rad_s, steer_rad)
 
 
 def encode_status(packet: StatusPacket) -> bytes:

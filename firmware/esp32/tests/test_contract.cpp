@@ -13,14 +13,21 @@ int main() {
     assert(std::cin.gcount() == static_cast<std::streamsize>(input.size()));
     CommandPacket decoded{};
     assert(decode_command(input.data(), input.size(), decoded) == DecodeResult::valid);
-    assert(decoded.mode == DriveMode::ackermann_v_steer);
-    assert(std::abs(decoded.a - 0.10f) < 1e-6f);
-    assert(std::abs(decoded.b - 0.4184669f) < 1e-6f);
+    assert(decoded.mode == DriveMode::wheel_speeds_and_steer);
+    assert(std::abs(decoded.left_rad_s - 2.30154f) < 1e-4f);
+    assert(std::abs(decoded.right_rad_s - 3.85231f) < 1e-4f);
+    assert(std::abs(decoded.steer_rad - 0.4184669f) < 1e-6f);
 
-    const trekking_drive::Limits limits{0.148245f, 0.168f, 0.0325f, 0.5236f, 0.715f, 21.99f};
+    const trekking_drive::Limits limits{0.5236f, 21.99f};
     const auto targets = trekking_drive::targets_from_command(decoded, limits);
-    assert(std::abs(targets.left_rad_s - 2.30154f) < 1e-4f);
-    assert(std::abs(targets.right_rad_s - 3.85231f) < 1e-4f);
+    assert(targets.left_rad_s == decoded.left_rad_s);
+    assert(targets.right_rad_s == decoded.right_rad_s);
+    assert(targets.steer_rad == decoded.steer_rad);
+    const CommandPacket out_of_range{command_register, DriveMode::wheel_speeds_and_steer, -30, 60, -0.8, 0};
+    const auto limited = trekking_drive::targets_from_command(out_of_range, limits);
+    assert(std::abs(limited.right_rad_s - limits.max_wheel_rad_s) < 1e-5f);
+    assert(std::abs(2.0f * limited.left_rad_s + limited.right_rad_s) < 1e-5f);
+    assert(limited.steer_rad == -limits.max_steer_rad);
 
     auto bad_crc = input;
     bad_crc.back() ^= 0xff;
@@ -40,10 +47,11 @@ int main() {
 
     trekking_drive::DriveControl emergency(250000);
     emergency.receive(decoded, 2000000);
-    emergency.receive(CommandPacket{command_register, DriveMode::stop_estop, 0, 0, 0}, 2020000);
+    emergency.receive(CommandPacket{command_register, DriveMode::stop_estop, 0, 0, 0, 0}, 2020000);
     emergency.receive(decoded, 2040000);
     assert(!emergency.ready() && emergency.flags() == estop_active);
 
-    const auto status = encode_status(255, motor_enabled | crc_error_last_rx, -123456, 2147483647);
+    const auto status = encode_status(255, motor_enabled | crc_error_last_rx | three_axis_command,
+                                      -123456, 2147483647);
     std::cout.write(reinterpret_cast<const char*>(&status), sizeof(status));
 }

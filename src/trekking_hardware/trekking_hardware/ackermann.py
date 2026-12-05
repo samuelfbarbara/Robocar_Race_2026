@@ -24,7 +24,12 @@ def translate(speed_m_s: float, yaw_rate_rad_s: float, vehicle: VehicleConfig) -
     if abs(speed_m_s) < MIN_LINEAR_M_S:
         return ZERO
     steer = math.atan(vehicle.wheelbase_m * (yaw_rate_rad_s / speed_m_s))
-    steer = max(-vehicle.max_steer_rad, min(vehicle.max_steer_rad, steer))
+    return setpoint_from_steering(speed_m_s, steer, vehicle)
+
+
+def setpoint_from_steering(speed_m_s: float, steer_rad: float, vehicle: VehicleConfig) -> Setpoint:
+    """Limita as referências preservando a curvatura quando a roda externa atinge o limite."""
+    steer = max(-vehicle.max_steer_rad, min(vehicle.max_steer_rad, steer_rad))
     speed = math.copysign(min(abs(speed_m_s), vehicle.max_speed_m_s), speed_m_s)
     left, right = rear_wheel_speeds_rad_s(speed, steer, vehicle)
     peak = max(abs(left), abs(right))

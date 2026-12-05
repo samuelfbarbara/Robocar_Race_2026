@@ -4,6 +4,7 @@ uint16 WATCHDOG_TRIPPED=2
 uint16 ESTOP_ACTIVE=4
 uint16 CRC_ERROR_LAST_RX=8
 uint16 ENCODER_FAULT=16
+uint16 THREE_AXIS_COMMAND=32
 uint8 sequence
 uint16 flags
 int32 left_ticks

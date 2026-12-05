@@ -172,7 +172,7 @@ def test_waiting_for_the_light_sends_zero_speed_every_tick_and_reads_only_the_li
     assert rig.manager.state is MissionState.WAIT_TRAFFIC_LIGHT
     assert all(item.result.command == STOP_COMMAND for item in rig.history)
     assert {mode for mode, _ in rig.perception.calls} == {PerceptionMode.TRAFFIC_LIGHT}
-    assert rig.backend.device.mode is DriveMode.ACKERMANN_V_STEER
+    assert rig.backend.device.mode is DriveMode.WHEEL_SPEEDS_AND_STEER
 
 
 def test_thirty_simulated_seconds_of_waiting_do_not_trip_the_esp32_watchdog(rig):

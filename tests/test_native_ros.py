@@ -102,3 +102,59 @@ def test_delayed_sign_is_kept_within_vote_window_but_previous_request_is_discard
     result.header.stamp.nanosec = 200_000_000
     client.accept(result)
     assert client.step(PerceptionMode.SIGNS, 10.0) is None
+
+
+def test_bridge_forwards_the_three_ros_targets_to_the_same_i2c_packet(monkeypatch):
+    import rclpy
+    from rclpy.executors import SingleThreadedExecutor
+    from trekking_core.protocol import DriveMode, StatusFlags, StatusPacket, decode_command, encode_status
+    from trekking_hardware.bridge_node import Esp32Bridge
+
+    from trekking_interfaces.msg import AckermannSetpoint
+
+    writes = []
+
+    class SimulatedBus:
+        sequence = 0
+
+        def write(self, address, data):
+            writes.append((address, data))
+
+        def write_read(self, address, data, read_size):
+            assert (address, data, read_size) == (0x42, b"\x01", 13)
+            self.sequence = (self.sequence + 1) % 256
+            return encode_status(StatusPacket(self.sequence, StatusFlags.THREE_AXIS_COMMAND, 0, 0))
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr("trekking_hardware.bridge_node.SmbusI2cBus", lambda *_: SimulatedBus())
+    rclpy.init(args=["--ros-args", "-p", "enable_motion:=true"])
+    executor = SingleThreadedExecutor()
+    publisher_node = rclpy.create_node("trekking_test_setpoint")
+    bridge = Esp32Bridge()
+    executor.add_node(publisher_node)
+    executor.add_node(bridge)
+    publisher = publisher_node.create_publisher(AckermannSetpoint, "/drive/ackermann", 1)
+    msg = AckermannSetpoint(speed_m_s=0.63, left_rad_s=3.25, right_rad_s=6.5, steer_rad=-0.2)
+    try:
+        deadline = monotonic() + 5
+        while monotonic() < deadline:
+            msg.header.stamp = publisher_node.get_clock().now().to_msg()
+            publisher.publish(msg)
+            executor.spin_once(timeout_sec=0.02)
+            if writes and decode_command(writes[-1][1]).left_rad_s == msg.left_rad_s:
+                break
+        assert writes
+        address, payload = writes[-1]
+        command = decode_command(payload)
+        assert (address, len(payload), command.mode) == (0x42, 15, DriveMode.WHEEL_SPEEDS_AND_STEER)
+        assert (command.left_rad_s, command.right_rad_s, command.steer_rad) == pytest.approx(
+            (msg.left_rad_s, msg.right_rad_s, msg.steer_rad))
+    finally:
+        bridge.stop()
+        for node in (bridge, publisher_node):
+            executor.remove_node(node)
+            node.destroy_node()
+        executor.shutdown()
+        rclpy.try_shutdown()

@@ -29,12 +29,12 @@ def test_crc8_smbus_matches_standard_check_value():
     assert crc8_smbus(b"123456789") == CRC8_SMBUS_CHECK_VALUE
 
 
-def test_command_is_11_bytes_matching_struct_layout_and_crc():
-    raw = encode_command(CommandPacket(DriveMode.ACKERMANN_V_STEER, 0.5, -0.25))
-    body = struct.pack("<BBff", 0x10, 2, 0.5, -0.25)
-    assert len(raw) == COMMAND_SIZE_BYTES == 11
+def test_command_is_15_bytes_matching_struct_layout_and_crc():
+    raw = encode_command(CommandPacket(DriveMode.WHEEL_SPEEDS_AND_STEER, 3.0, -4.0, -0.25))
+    body = struct.pack("<BBfff", 0x10, 4, 3.0, -4.0, -0.25)
+    assert len(raw) == COMMAND_SIZE_BYTES == 15
     assert raw == body + bytes([crc8_smbus(body)])
-    assert raw[0] == 0x10 and raw[1] == 2
+    assert raw[0] == 0x10 and raw[1] == 4
 
 
 def test_status_is_13_bytes_matching_struct_layout_and_crc():
@@ -47,7 +47,7 @@ def test_status_is_13_bytes_matching_struct_layout_and_crc():
 
 
 def test_command_round_trip():
-    packet = CommandPacket(DriveMode.VELOCITY_DIFF_RAD_S, 12.5, -3.0)
+    packet = CommandPacket(DriveMode.WHEEL_SPEEDS_AND_STEER, 12.5, -3.0, 0.125)
     assert decode_command(encode_command(packet)) == packet
 
 
@@ -68,7 +68,7 @@ def test_status_rejects_seq_outside_byte():
 
 
 def test_wrong_crc_raises_crc_mismatch_for_both_packets():
-    command = corrupt_last_byte(encode_command(CommandPacket(DriveMode.STOP_ESTOP, 0.0, 0.0)))
+    command = corrupt_last_byte(encode_command(CommandPacket(DriveMode.STOP_ESTOP, 0.0, 0.0, 0.0)))
     status = corrupt_last_byte(encode_status(StatusPacket(1, StatusFlags(0), 0, 0)))
     with pytest.raises(CrcMismatchError):
         decode_command(command)
@@ -77,7 +77,7 @@ def test_wrong_crc_raises_crc_mismatch_for_both_packets():
 
 
 def test_wrong_register_is_rejected_even_with_valid_crc():
-    body = struct.pack("<BBff", 0x11, 0, 0.0, 0.0)
+    body = struct.pack("<BBfff", 0x11, 0, 0.0, 0.0, 0.0)
     with pytest.raises(ProtocolError, match="Registrador"):
         decode_command(body + bytes([crc8_smbus(body)]))
     status_body = struct.pack("<BBHii", 0x10, 0, 0, 0, 0)
@@ -85,9 +85,9 @@ def test_wrong_register_is_rejected_even_with_valid_crc():
         decode_status(status_body + bytes([crc8_smbus(status_body)]))
 
 
-@pytest.mark.parametrize("size", [0, 10, 12])
+@pytest.mark.parametrize("size", [0, 11, 14, 16])
 def test_wrong_size_is_rejected(size):
-    raw = encode_command(CommandPacket(DriveMode.STOP_ESTOP, 0.0, 0.0))
+    raw = encode_command(CommandPacket(DriveMode.STOP_ESTOP, 0.0, 0.0, 0.0))
     with pytest.raises(ProtocolError, match="bytes"):
         decode_command((raw + bytes(2))[:size])
 
@@ -101,26 +101,28 @@ def test_status_wrong_size_is_rejected():
 
 
 @pytest.mark.parametrize("value", [math.nan, math.inf, -math.inf])
-def test_encode_command_rejects_non_finite_fields(value):
+@pytest.mark.parametrize("index", range(3))
+def test_encode_command_rejects_non_finite_fields(value, index):
+    targets = [0.0, 0.0, 0.0]
+    targets[index] = value
     with pytest.raises(ProtocolError):
-        encode_command(CommandPacket(DriveMode.ACKERMANN_V_STEER, value, 0.0))
-    with pytest.raises(ProtocolError):
-        encode_command(CommandPacket(DriveMode.ACKERMANN_V_STEER, 0.0, value))
+        encode_command(CommandPacket(DriveMode.WHEEL_SPEEDS_AND_STEER, *targets))
 
 
 def test_decode_command_rejects_non_finite_fields_with_valid_crc():
-    body = struct.pack("<BBff", 0x10, 2, math.nan, 0.0)
+    body = struct.pack("<BBfff", 0x10, 4, 0.0, 0.0, math.nan)
     with pytest.raises(ProtocolError, match="finitos"):
         decode_command(body + bytes([crc8_smbus(body)]))
 
 
-def test_decode_command_rejects_unknown_mode():
-    body = struct.pack("<BBff", 0x10, 9, 0.0, 0.0)
+@pytest.mark.parametrize("mode", [1, 2, 3, 9])
+def test_decode_command_rejects_old_or_unknown_mode(mode):
+    body = struct.pack("<BBfff", 0x10, mode, 0.0, 0.0, 0.0)
     with pytest.raises(ProtocolError, match="Modo"):
         decode_command(body + bytes([crc8_smbus(body)]))
 
 
 def test_decode_status_rejects_reserved_flag_bits():
-    body = struct.pack("<BBHii", 0x01, 0, 0b100000, 0, 0)
+    body = struct.pack("<BBHii", 0x01, 0, 0b1000000, 0, 0)
     with pytest.raises(ProtocolError, match="reservados"):
         decode_status(body + bytes([crc8_smbus(body)]))

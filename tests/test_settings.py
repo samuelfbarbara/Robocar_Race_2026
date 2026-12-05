@@ -39,7 +39,7 @@ def test_real_configs_load(loader, name):
 def test_bridge_values_and_types():
     bridge = load_bridge(CONFIG_DIR / "bridge.json")
     assert bridge.i2c_address == 0x42
-    assert bridge.drive_mode is DriveMode.ACKERMANN_V_STEER
+    assert bridge.drive_mode is DriveMode.WHEEL_SPEEDS_AND_STEER
     assert bridge.max_consecutive_crc_errors == 3
 
 

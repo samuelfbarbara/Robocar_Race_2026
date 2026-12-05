@@ -8,11 +8,7 @@
 namespace trekking_drive {
 
 struct Limits {
-    float wheelbase_m;
-    float rear_track_m;
-    float wheel_radius_m;
     float max_steer_rad;
-    float max_speed_m_s;
     float max_wheel_rad_s;
 };
 
@@ -23,17 +19,11 @@ struct Targets {
 };
 
 inline Targets targets_from_command(const trekking_i2c::CommandPacket& command, const Limits& limits) {
-    using trekking_i2c::DriveMode;
-    Targets targets{};
-    if (command.mode == DriveMode::velocity_diff_rad_s) {
-        targets = {command.a, command.b, 0.0f};
-    } else if (command.mode == DriveMode::ackermann_v_steer) {
-        const float speed = std::clamp(command.a, -limits.max_speed_m_s, limits.max_speed_m_s);
-        const float steer = std::clamp(command.b, -limits.max_steer_rad, limits.max_steer_rad);
-        const float ratio = limits.rear_track_m * std::tan(steer) / (2.0f * limits.wheelbase_m);
-        targets = {speed * (1.0f - ratio) / limits.wheel_radius_m,
-                   speed * (1.0f + ratio) / limits.wheel_radius_m, steer};
+    if (command.mode != trekking_i2c::DriveMode::wheel_speeds_and_steer) {
+        return {};
     }
+    Targets targets{command.left_rad_s, command.right_rad_s,
+                    std::clamp(static_cast<float>(command.steer_rad), -limits.max_steer_rad, limits.max_steer_rad)};
     const float peak = std::max(std::abs(targets.left_rad_s), std::abs(targets.right_rad_s));
     if (peak > limits.max_wheel_rad_s) {
         const float reduction = limits.max_wheel_rad_s / peak;

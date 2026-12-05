@@ -32,7 +32,6 @@ CONFIG_DIR = config_share() / "config"
 I2C_ADDRESS_PATTERN = re.compile(r"0x[0-9a-fA-F]{1,2}")
 I2C_MAX_ADDRESS = 0x77
 I2C_STATUS_PREPARE_S = 0.005
-BRIDGE_DRIVE_MODES = (DriveMode.VELOCITY_DIFF_RAD_S, DriveMode.ACKERMANN_V_STEER)
 MANEUVER_ROUTES = (Route.STRAIGHT, Route.RIGHT, Route.LEFT)
 
 
@@ -254,16 +253,16 @@ def load_bridge(path: Path = CONFIG_DIR / "bridge.json") -> BridgeConfig:
     if not I2C_ADDRESS_PATTERN.fullmatch(address_text) or not 0x03 <= int(address_text, 16) <= I2C_MAX_ADDRESS:
         raise ConfigError(f"{path.name}: chave 'i2c_address' deve ser hexadecimal '0x03'..'0x77', recebeu {address_text!r}")
     mode_name = root.text("drive_mode")
-    modes = {mode.name: mode for mode in BRIDGE_DRIVE_MODES}
-    if mode_name not in modes:
-        raise ConfigError(f"{path.name}: chave 'drive_mode' deve ser um de {sorted(modes)}, recebeu {mode_name!r}")
+    drive_mode = DriveMode.WHEEL_SPEEDS_AND_STEER
+    if mode_name != drive_mode.name:
+        raise ConfigError(f"{path.name}: chave 'drive_mode' deve ser {drive_mode.name}, recebeu {mode_name!r}")
     config = BridgeConfig(
         i2c_bus_path=root.text("i2c_bus_path"),
         i2c_address=int(address_text, 16),
         command_rate_hz=root.number("command_rate_hz", gt=0),
         link_timeout_s=root.number("link_timeout_s", gt=0),
         max_consecutive_crc_errors=root.integer("max_consecutive_crc_errors", ge=1),
-        drive_mode=modes[mode_name],
+        drive_mode=drive_mode,
         esp32_watchdog_timeout_s=root.number("esp32_watchdog_timeout_s", gt=0),
         i2c_status_prepare_s=(root.number("i2c_status_prepare_s", ge=0)
                               if root.has("i2c_status_prepare_s") else I2C_STATUS_PREPARE_S),

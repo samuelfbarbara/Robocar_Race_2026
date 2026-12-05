@@ -4,7 +4,7 @@ from time import monotonic
 
 from rclpy.clock import Clock, ClockType
 from rclpy.node import Node
-from trekking_core.backend import DriveCommand, LinkLostError
+from trekking_core.backend import LinkLostError
 from trekking_core.protocol import CrcMismatchError, ProtocolError, StatusFlags
 from trekking_core.settings import CONFIG_DIR, load_bridge, load_vehicle
 from trekking_transport.node_runtime import NS_PER_S, run_node, stamp_ns
@@ -13,7 +13,7 @@ from trekking_interfaces.msg import AckermannSetpoint, EncoderStatus
 
 from .esp32_i2c import Esp32I2cBackend, SmbusI2cBus
 
-STOP = DriveCommand(0.0, 0.0)
+STOP = (0.0, 0.0, 0.0)
 CRITICAL = StatusFlags.WATCHDOG_TRIPPED | StatusFlags.ESTOP_ACTIVE | StatusFlags.ENCODER_FAULT
 
 
@@ -43,10 +43,11 @@ class Esp32Bridge(Node):
         age_s = (self.get_clock().now().nanoseconds - source_ns) / NS_PER_S
         if source_ns <= self._last_stamp_ns or not 0 <= age_s <= self._timeout_s:
             return
-        if not all(math.isfinite(x) for x in (message.speed_m_s, message.steer_rad)):
+        command = message.left_rad_s, message.right_rad_s, message.steer_rad
+        if not all(math.isfinite(value) for value in command):
             return
         self._last_stamp_ns = source_ns
-        self._command = DriveCommand(message.speed_m_s, message.steer_rad)
+        self._command = command
         self._last_received_s = monotonic()
 
     def _tick(self):
@@ -81,7 +82,7 @@ class Esp32Bridge(Node):
             self._write_stop()
             return
         try:
-            self._backend.send(command)
+            self._backend.send_targets(*command)
         except (OSError, ValueError) as exc:
             self._trip(str(exc))
 

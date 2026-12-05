@@ -25,7 +25,9 @@ def test_ros_command_and_firmware_status_are_wire_compatible(tmp_path, vehicle):
     subprocess.run([compiler, "-std=c++17", "-Wall", "-Wextra", "-Werror", "-I", str(firmware / "include"),
                     str(firmware / "tests/test_contract.cpp"), "-o", str(binary)], check=True, timeout=30)
     reference = translate(0.10, 0.30, vehicle)
-    command = encode_command(CommandPacket(DriveMode.ACKERMANN_V_STEER, reference.speed_m_s, reference.steer_rad))
+    command = encode_command(CommandPacket(
+        DriveMode.WHEEL_SPEEDS_AND_STEER, reference.left_rad_s, reference.right_rad_s, reference.steer_rad))
     completed = subprocess.run([str(binary)], input=command, capture_output=True, check=True, timeout=5)
     assert decode_status(completed.stdout) == StatusPacket(
-        255, StatusFlags.MOTOR_ENABLED | StatusFlags.CRC_ERROR_LAST_RX, -123456, 2147483647)
+        255, StatusFlags.MOTOR_ENABLED | StatusFlags.CRC_ERROR_LAST_RX | StatusFlags.THREE_AXIS_COMMAND,
+        -123456, 2147483647)

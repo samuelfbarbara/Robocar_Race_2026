@@ -51,7 +51,7 @@ class FakeBus:
 
 
 def status_bytes(seq, flags=NO_FLAGS, left=0, right=0):
-    return encode_status(StatusPacket(seq, flags, left, right))
+    return encode_status(StatusPacket(seq, flags | StatusFlags.THREE_AXIS_COMMAND, left, right))
 
 
 def bad_crc(raw):
@@ -73,31 +73,30 @@ def backend(bus, bridge, vehicle, clock):
     return Esp32I2cBackend(bus, bridge, vehicle, clock)
 
 
-def test_send_writes_exact_ackermann_bytes_to_configured_address(backend, bus, bridge):
-    backend.send(DriveCommand(0.5, -0.25))
-    expected_body = struct.pack("<BBff", 0x10, 2, 0.5, -0.25)
+def test_send_targets_writes_exact_bytes_to_configured_address(backend, bus, bridge):
+    backend.send_targets(3.0, -4.0, -0.25)
+    expected_body = struct.pack("<BBfff", 0x10, 4, 3.0, -4.0, -0.25)
     assert bus.writes == [(bridge.i2c_address, expected_body + bytes([crc8_smbus(expected_body)]))]
 
 
 def test_stop_sends_mode_zero_with_zeros(backend, bus, bridge):
     backend.stop()
-    assert bus.writes == [(bridge.i2c_address, encode_command(CommandPacket(DriveMode.STOP_ESTOP, 0.0, 0.0)))]
+    stop = CommandPacket(DriveMode.STOP_ESTOP, 0.0, 0.0, 0.0)
+    assert bus.writes == [(bridge.i2c_address, encode_command(stop))]
     assert bus.writes[0][1][1] == 0
 
 
-def test_bench_mode_converts_speed_and_steer_to_rear_wheel_rad_s(bus, bridge, vehicle, clock):
-    bench = Esp32I2cBackend(bus, replace(bridge, drive_mode=DriveMode.VELOCITY_DIFF_RAD_S), vehicle, clock)
-    bench.send(DriveCommand(0.5, 0.3))
+def test_send_converts_internal_speed_and_steer_to_three_references(backend, bus, vehicle):
+    backend.send(DriveCommand(0.5, 0.3))
     left, right = rear_wheel_speeds_rad_s(0.5, 0.3, vehicle)
-    assert bus.writes[0][1] == encode_command(CommandPacket(DriveMode.VELOCITY_DIFF_RAD_S, left, right))
+    assert bus.writes[0][1] == encode_command(CommandPacket(DriveMode.WHEEL_SPEEDS_AND_STEER, left, right, 0.3))
     assert right > left
 
 
-def test_bench_mode_rejects_wheel_speed_above_limit(bus, bridge, vehicle, clock):
-    bench = Esp32I2cBackend(bus, replace(bridge, drive_mode=DriveMode.VELOCITY_DIFF_RAD_S),
-                            replace(vehicle, max_wheel_rad_s=10.0), clock)
+def test_send_targets_rejects_wheel_speed_above_limit(bus, bridge, vehicle, clock):
+    bench = Esp32I2cBackend(bus, bridge, replace(vehicle, max_wheel_rad_s=10.0), clock)
     with pytest.raises(ValueError, match="max_wheel_rad_s"):
-        bench.send(DriveCommand(0.5, 0.0))
+        bench.send_targets(0.5, 10.1, 0.0)
     assert bus.writes == []
 
 
@@ -126,13 +125,19 @@ def test_read_status_requests_register_one_and_13_bytes(backend, bus, bridge, cl
     status = backend.read_status()
     assert bus.read_requests == [(bridge.i2c_address, b"\x01", 13)]
     assert (status.seq, status.flags, status.enc_left_ticks, status.enc_right_ticks, status.stamp_s) == (
-        4, StatusFlags.MOTOR_ENABLED, -7, 9, 12.5)
+        4, StatusFlags.MOTOR_ENABLED | StatusFlags.THREE_AXIS_COMMAND, -7, 9, 12.5)
 
 
 def test_watchdog_and_estop_flags_are_passed_through_without_raising(backend, bus):
     flags = StatusFlags.WATCHDOG_TRIPPED | StatusFlags.ESTOP_ACTIVE
     bus.status_replies.append(status_bytes(1, flags))
-    assert backend.read_status().flags == flags
+    assert backend.read_status().flags == flags | StatusFlags.THREE_AXIS_COMMAND
+
+
+def test_old_firmware_status_is_rejected(backend, bus):
+    bus.status_replies.append(encode_status(StatusPacket(1, StatusFlags(0), 0, 0)))
+    with pytest.raises(LinkLostError, match="Firmware ESP32 incompatível"):
+        backend.read_status()
 
 
 def test_two_bad_crcs_raise_crc_error_but_not_link_lost(backend, bus):
@@ -235,7 +240,7 @@ def install_fake_smbus2(monkeypatch, status_reply):
     return record
 
 
-def test_smbus_bus_sends_one_raw_write_of_11_bytes_starting_with_register(monkeypatch, bridge, vehicle, clock):
+def test_smbus_bus_sends_one_raw_write_of_15_bytes_starting_with_register(monkeypatch, bridge, vehicle, clock):
     record = install_fake_smbus2(monkeypatch, status_bytes(1))
     backend = Esp32I2cBackend(SmbusI2cBus("/dev/i2c-1"), bridge, vehicle, clock)
     backend.send(DriveCommand(0.5, 0.1))
@@ -243,7 +248,7 @@ def test_smbus_bus_sends_one_raw_write_of_11_bytes_starting_with_register(monkey
     assert len(record.rdwr_calls) == 1 and len(record.rdwr_calls[0]) == 1
     message = record.rdwr_calls[0][0]
     assert not message.is_read and message.address == bridge.i2c_address
-    assert len(message.data) == 11 and message.data[0] == 0x10
+    assert len(message.data) == 15 and message.data[0] == 0x10
     assert record.other_calls == []
 
 

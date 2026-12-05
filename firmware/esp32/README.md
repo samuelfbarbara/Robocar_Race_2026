@@ -7,7 +7,7 @@ pio run -e esp32doit-devkit-v1
 pio run -e esp32doit-devkit-v1 -t upload
 ```
 
-Esse perfil inicializa os encoders e o I²C. O pino STBY da ponte H fica em nível baixo e o PWM do servo não é inicializado. No repositório, o build lê a geometria do veículo e o tempo do watchdog dos JSONs do workspace ROS. O ZIP inclui os mesmos JSONs em `config/` para compilar em uma pasta separada.
+Esse perfil inicializa os encoders e o I²C. O pino STBY da ponte H fica em nível baixo e o PWM do servo não é inicializado. No repositório, o build lê os limites de roda e de esterço, os ticks por volta, a taxa de controle e o watchdog da configuração ROS. O ZIP inclui os mesmos JSONs em `config/` para compilar em uma pasta separada.
 
 ## Ligação a conferir
 
@@ -28,7 +28,7 @@ A ordem IN1/IN2 esquerda segue o programa principal recebido. O cabeçalho antig
 1. Ligue a ESP32 com o perfil de telemetria. Na Raspberry Pi, suba `ros2 launch trekking_bringup robot.launch.py enable_motion:=true start_mission:=false`.
 2. Confira `ros2 topic hz /hardware/encoder_status` e `ros2 topic echo /odom --once`. As atualizações continuam com as rodas paradas.
 3. Gire cada roda para a frente e observe `ros2 topic echo /hardware/encoder_status`. Ajuste `left_encoder_sign` e `right_encoder_sign` se o sinal de avanço estiver invertido. Meça o total de ticks em uma volta da roda e compare com o perfil ROS.
-4. Confira que o ESP32 recebe `ACKERMANN_V_STEER` em m/s e radianos. O modo de teste `VELOCITY_DIFF_RAD_S` recebe duas referências em rad/s e mantém o servo centralizado.
+4. Confira se o status tem o bit `THREE_AXIS_COMMAND` (valor 32). Ele identifica o firmware que aceita o pacote `WHEEL_SPEEDS_AND_STEER` com 15 bytes. A ponte envia `left_rad_s`, `right_rad_s` e `steer_rad` no mesmo pacote, nas unidades rad/s, rad/s e rad, respectivamente.
 
 ## Teste de atuação
 

@@ -14,8 +14,7 @@ constexpr uint8_t command_register = 0x10;
 
 enum class DriveMode : uint8_t {
     stop_estop = 0,
-    velocity_diff_rad_s = 1,
-    ackermann_v_steer = 2,
+    wheel_speeds_and_steer = 4,
 };
 
 enum StatusFlag : uint16_t {
@@ -24,14 +23,16 @@ enum StatusFlag : uint16_t {
     estop_active = 1 << 2,
     crc_error_last_rx = 1 << 3,
     encoder_fault = 1 << 4,
+    three_axis_command = 1 << 5,
 };
 
 // Wire layout: ESP32 and the test host are little-endian.
 struct __attribute__((packed)) CommandPacket {
     uint8_t reg;
     DriveMode mode;
-    float a;
-    float b;
+    float left_rad_s;
+    float right_rad_s;
+    float steer_rad;
     uint8_t crc;
 };
 
@@ -45,7 +46,7 @@ struct __attribute__((packed)) StatusPacket {
 };
 
 static_assert(sizeof(float) == 4 && std::numeric_limits<float>::is_iec559);
-static_assert(sizeof(CommandPacket) == 11);
+static_assert(sizeof(CommandPacket) == 15);
 static_assert(sizeof(StatusPacket) == 13);
 
 inline uint8_t crc8(const uint8_t* bytes, std::size_t count) {
@@ -70,8 +71,10 @@ inline DecodeResult decode_command(const uint8_t* data, std::size_t size, Comman
     }
     CommandPacket candidate{};
     std::memcpy(&candidate, data, sizeof(candidate));
-    if (candidate.mode > DriveMode::ackermann_v_steer
-        || !std::isfinite(candidate.a) || !std::isfinite(candidate.b)) {
+    const bool supported_mode = candidate.mode == DriveMode::stop_estop
+                                || candidate.mode == DriveMode::wheel_speeds_and_steer;
+    if (!supported_mode || !std::isfinite(candidate.left_rad_s)
+        || !std::isfinite(candidate.right_rad_s) || !std::isfinite(candidate.steer_rad)) {
         return DecodeResult::format_error;
     }
     command = candidate;
