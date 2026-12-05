@@ -295,8 +295,8 @@ def build_esp32_app(config_dir: Path, project_dir: Path, stop_event: threading.E
     start = configs.navigation.start_finish
     odometry = WheelOdometry(configs.vehicle, Pose(start.x_m, start.y_m, start.yaw_rad))
     with ExitStack() as opened:
-        backend = Esp32I2cBackend(SmbusI2cBus(configs.bridge.i2c_bus_path), configs.bridge, configs.vehicle,
-                                  time.monotonic)
+        bus = SmbusI2cBus(configs.bridge.i2c_bus_path, configs.bridge.i2c_status_prepare_s)
+        backend = Esp32I2cBackend(bus, configs.bridge, configs.vehicle, time.monotonic)
         opened.callback(backend.close)
         camera = RealSenseCamera(configs.camera, time.monotonic)
         opened.callback(camera.close)

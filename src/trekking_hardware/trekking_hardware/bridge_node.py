@@ -35,7 +35,8 @@ class Esp32Bridge(Node):
         self.create_subscription(AckermannSetpoint, "drive/ackermann", self._on_command, 1)
         self._steady_clock = Clock(clock_type=ClockType.STEADY_TIME)
         self.create_timer(1 / config.command_rate_hz, self._tick, clock=self._steady_clock)
-        self._backend = Esp32I2cBackend(SmbusI2cBus(bus_path), config, vehicle, monotonic)
+        bus = SmbusI2cBus(bus_path, config.i2c_status_prepare_s)
+        self._backend = Esp32I2cBackend(bus, config, vehicle, monotonic)
 
     def _on_command(self, message):
         source_ns = stamp_ns(message.header.stamp)

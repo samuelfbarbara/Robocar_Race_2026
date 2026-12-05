@@ -5,6 +5,7 @@ envia a cada `command_period_s`.
 """
 import re
 from collections.abc import Callable
+from time import sleep
 
 from trekking_core.backend import DriveCommand, I2cBus, LinkLostError, RobotStatus
 from trekking_core.kinematics import rear_wheel_speeds_rad_s
@@ -17,7 +18,7 @@ from trekking_core.protocol import (
     decode_status,
     encode_command,
 )
-from trekking_core.settings import BridgeConfig, VehicleConfig
+from trekking_core.settings import I2C_STATUS_PREPARE_S, BridgeConfig, VehicleConfig
 
 I2C_BUS_PATH_PATTERN = re.compile(r"/dev/i2c-(\d+)")
 
@@ -97,20 +98,28 @@ class SmbusI2cBus:
     do contrato, então não são usados.
     """
 
-    def __init__(self, path: str):
+    def __init__(self, path: str, status_prepare_s: float = I2C_STATUS_PREPARE_S):
         match = I2C_BUS_PATH_PATTERN.fullmatch(path)
         if match is None:
             raise ValueError(f"i2c_bus_path deve ter a forma /dev/i2c-N, recebeu {path!r}")
         import smbus2
         self._i2c_msg = smbus2.i2c_msg
         self._bus = smbus2.SMBus(int(match.group(1)))
+        self._status_prepare_s = status_prepare_s
 
     def write(self, address: int, data: bytes) -> None:
         self._bus.i2c_rdwr(self._i2c_msg.write(address, data))
 
     def write_read(self, address: int, data: bytes, read_size: int) -> bytes:
+        write_message = self._i2c_msg.write(address, data)
         read_message = self._i2c_msg.read(address, read_size)
-        self._bus.i2c_rdwr(self._i2c_msg.write(address, data), read_message)
+        if self._status_prepare_s > 0:
+            # O callback do alvo processa a escrita ao receber STOP.
+            self._bus.i2c_rdwr(write_message)
+            sleep(self._status_prepare_s)
+            self._bus.i2c_rdwr(read_message)
+        else:
+            self._bus.i2c_rdwr(write_message, read_message)
         return bytes(read_message)
 
     def close(self) -> None:

@@ -1,0 +1,14 @@
+#pragma once
+
+#include "drive_control.hpp"
+
+namespace vehicle_profile {
+constexpr trekking_drive::Limits drive{
+    @wheelbase_m@, @track_width_rear_m@, @wheel_radius_m@,
+    @max_steer_rad@, @max_speed_m_s@, @max_wheel_rad_s@,
+};
+constexpr float ticks_per_rev = @encoder_ticks_per_rev@;
+constexpr int64_t watchdog_timeout_us = static_cast<int64_t>(@watchdog_s@ * 1000000.0);
+constexpr int control_period_ms = static_cast<int>(1000.0 / @command_rate_hz@ + 0.5);
+static_assert(control_period_ms > 0);
+}

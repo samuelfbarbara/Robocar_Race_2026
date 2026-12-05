@@ -1,6 +1,7 @@
 {
   "i2c_bus_path": "/dev/i2c-1",
   "i2c_address": "0x42",
+  "i2c_status_prepare_s": 0.005,
   "command_rate_hz": 50,
   "link_timeout_s": 0.25,
   "max_consecutive_crc_errors": 3,

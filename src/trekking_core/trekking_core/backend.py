@@ -62,7 +62,7 @@ class I2cBus(Protocol):
         """Uma mensagem de escrita com exatamente `data`."""
 
     def write_read(self, address: int, data: bytes, read_size: int) -> bytes:
-        """Escrita de `data` seguida de leitura de `read_size` bytes, com repeated start."""
+        """Escrita de `data` seguida de leitura de `read_size` bytes."""
 
     def close(self) -> None:
         """Libera o barramento."""

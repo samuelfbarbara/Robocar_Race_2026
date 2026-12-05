@@ -31,6 +31,7 @@ CONFIG_DIR = config_share() / "config"
 
 I2C_ADDRESS_PATTERN = re.compile(r"0x[0-9a-fA-F]{1,2}")
 I2C_MAX_ADDRESS = 0x77
+I2C_STATUS_PREPARE_S = 0.005
 BRIDGE_DRIVE_MODES = (DriveMode.VELOCITY_DIFF_RAD_S, DriveMode.ACKERMANN_V_STEER)
 MANEUVER_ROUTES = (Route.STRAIGHT, Route.RIGHT, Route.LEFT)
 
@@ -244,6 +245,7 @@ class BridgeConfig:
     max_consecutive_crc_errors: int
     drive_mode: DriveMode
     esp32_watchdog_timeout_s: float
+    i2c_status_prepare_s: float = I2C_STATUS_PREPARE_S
 
 
 def load_bridge(path: Path = CONFIG_DIR / "bridge.json") -> BridgeConfig:
@@ -263,6 +265,8 @@ def load_bridge(path: Path = CONFIG_DIR / "bridge.json") -> BridgeConfig:
         max_consecutive_crc_errors=root.integer("max_consecutive_crc_errors", ge=1),
         drive_mode=modes[mode_name],
         esp32_watchdog_timeout_s=root.number("esp32_watchdog_timeout_s", gt=0),
+        i2c_status_prepare_s=(root.number("i2c_status_prepare_s", ge=0)
+                              if root.has("i2c_status_prepare_s") else I2C_STATUS_PREPARE_S),
     )
     root.finish()
     return config

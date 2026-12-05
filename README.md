@@ -51,7 +51,7 @@ ros2 launch trekking_bringup simulation.launch.py headless:=false
 bash tools/run_gazebo_mission.sh --signs scripted
 ```
 
-**Raspberry Pi 5.** O launch inicia com a atuação desabilitada. Faça a integração descrita no contrato antes de habilitar. Use `start_mission:=false` durante a validação da comunicação na bancada.
+**Raspberry Pi 5 e ESP32.** Compile e grave o perfil de telemetria antes de ligar a ponte na bancada. O [guia do firmware](firmware/README.md) inclui o código, o ZIP e os passos para habilitar a atuação após conferir o chicote. Use `start_mission:=false` durante a validação da comunicação.
 
 ```bash
 ros2 launch trekking_bringup robot.launch.py

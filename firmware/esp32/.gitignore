@@ -1,0 +1,31 @@
+# Diretórios de build e cache do PlatformIO (Essencial)
+.pio/
+
+# Arquivos de backup e lock gerados automaticamente pelo ESP-IDF
+sdkconfig.old
+sdkconfig.esp32doit-devkit-v1*
+dependencies.lock
+
+# Diretórios de build do CMake (caso você compile via terminal puro futuramente)
+build/
+cmake-build-*/
+
+# Binários e artefatos de compilação
+*.bin
+*.elf
+*.map
+*.a
+*.o
+*.obj
+
+# Arquivos temporários do C/C++
+*.su
+*.d
+
+# Arquivos de IDE (Evita conflitos de pastas locais entre programadores)
+.vscode/
+*.code-workspace
+
+# Arquivos do sistema operacional
+.DS_Store
+Thumbs.db

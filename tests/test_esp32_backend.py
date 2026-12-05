@@ -247,12 +247,17 @@ def test_smbus_bus_sends_one_raw_write_of_11_bytes_starting_with_register(monkey
     assert record.other_calls == []
 
 
-def test_smbus_bus_reads_status_as_write_register_then_read_13_in_one_transaction(monkeypatch, bridge, vehicle, clock):
+def test_smbus_bus_waits_after_status_register_before_reading_13_bytes(monkeypatch, bridge, vehicle, clock):
     reply = status_bytes(3, StatusFlags.MOTOR_ENABLED, 10, 20)
     record = install_fake_smbus2(monkeypatch, reply)
-    backend = Esp32I2cBackend(SmbusI2cBus("/dev/i2c-1"), bridge, vehicle, clock)
+    def check_delay(duration_s):
+        assert len(record.rdwr_calls) == 1
+        assert duration_s == bridge.i2c_status_prepare_s
+
+    monkeypatch.setattr("trekking_hardware.esp32_i2c.sleep", check_delay)
+    backend = Esp32I2cBackend(SmbusI2cBus("/dev/i2c-1", bridge.i2c_status_prepare_s), bridge, vehicle, clock)
     status = backend.read_status()
-    write_message, read_message = record.rdwr_calls[0]
+    (write_message,), (read_message,) = record.rdwr_calls
     assert not write_message.is_read and write_message.data == b"\x01"
     assert read_message.is_read and read_message.length == 13
     assert read_message.filled[0] == 0x01
